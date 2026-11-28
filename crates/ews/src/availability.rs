@@ -175,18 +175,20 @@ fn wall_clock(at: Timestamp) -> String {
     format!("{}T{:02}:{:02}:{:02}", t.date.iso(), t.hour, t.minute, t.second)
 }
 
-/// The UTC time zone as [MS-OXWSGTAV] `SerializableTimeZone` says one: no bias, and standard and
-/// daylight time alike (the schema requires both).
+/// The UTC time zone as [MS-OXWSGTAV] `SerializableTimeZone` says one: no bias, and the standard
+/// and daylight time the schema requires as two changes of nothing, on different days (the first
+/// Sunday of October and of March, at two). Changes on the same day make a rule a real Exchange
+/// server refuses ("The specified time zone isn't valid"), and every question with it.
 fn utc_zone() -> Element {
-    let change = |name: &str| {
+    let change = |name: &str, month: &str| {
         Element::new(name)
             .child(Element::new("t:Bias").text("0"))
-            .child(Element::new("t:Time").text("00:00:00"))
+            .child(Element::new("t:Time").text("02:00:00"))
             .child(Element::new("t:DayOrder").text("1"))
-            .child(Element::new("t:Month").text("1"))
+            .child(Element::new("t:Month").text(month))
             .child(Element::new("t:DayOfWeek").text("Sunday"))
     };
-    Element::new("t:TimeZone").child(Element::new("t:Bias").text("0")).child(change("t:StandardTime")).child(change("t:DaylightTime"))
+    Element::new("t:TimeZone").child(Element::new("t:Bias").text("0")).child(change("t:StandardTime", "10")).child(change("t:DaylightTime", "3"))
 }
 
 /// The working hours the owner has set in the mailbox, from an answer about the owner alone
