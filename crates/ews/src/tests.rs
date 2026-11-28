@@ -204,7 +204,8 @@ fn hostile_answers_are_errors_never_panics() {
         (Hostile::NotXml, Error::Malformed),
         (Hostile::Deep, Error::Malformed),
         (Hostile::Huge, Error::TooLarge),
-        (Hostile::Fault, Error::Server(ResponseCode::Other(String::new()))),
+        // (A fault without a response code is named by its own code.)
+        (Hostile::Fault, Error::Server(ResponseCode::Other("Server".into()))),
         (Hostile::TooFew, Error::Unexpected),
     ] {
         let standin = StandIn::new();
