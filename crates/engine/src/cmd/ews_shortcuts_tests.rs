@@ -158,8 +158,22 @@ fn a_shortcut_calendar_that_cant_be_read_is_dropped_and_not_added_again() {
     )
     .unwrap();
     assert!(opened(&s, account).is_empty());
-    assert_eq!(s.mailbox.account(account).unwrap().dismissed_shortcuts, vec!["cy@example.org".to_string()]);
+    // Not the owner's removal: nothing of it goes into the file, and a new start tries again.
+    let a = s.mailbox.account(account).unwrap();
+    assert!(a.dismissed_shortcuts.is_empty());
+    assert_eq!(a.failed_shortcuts, vec!["cy@example.org".to_string()]);
+    assert!(!serde_json::to_string(a).unwrap().contains("cy@example.org"));
     // Outlook still lists both: only the one nothing was known of comes back.
     apply_ews_directory(&mut s, &found(account, &[("cy@example.org", "Cy"), ("dee@example.org", "Dee")], true)).unwrap();
     assert_eq!(opened(&s, account).iter().map(|o| o.0.clone()).collect::<Vec<_>>(), vec!["dee@example.org".to_string()]);
+}
+
+/// A list an earlier test build kept under `dismissedShortcuts` (which also held calendars that
+/// only failed) is let go of; the owner's removals are kept as `removedShortcuts`.
+#[test]
+fn an_old_dismissed_list_is_let_go_of_and_removals_are_kept() {
+    let old: mailcraft_model::Account = serde_json::from_value(json!({"email": ME, "dismissedShortcuts": ["cy@example.org"]})).unwrap();
+    assert!(old.dismissed_shortcuts.is_empty());
+    let kept: mailcraft_model::Account = serde_json::from_value(json!({"email": ME, "removedShortcuts": ["cy@example.org"]})).unwrap();
+    assert_eq!(kept.dismissed_shortcuts, vec!["cy@example.org".to_string()]);
 }

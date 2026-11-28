@@ -532,9 +532,14 @@ pub struct Account {
     /// For an Exchange server account: the addresses of calendars Outlook lists as shared with the
     /// owner that the owner removed here, so that they aren't added again, at most
     /// [`crate::MAX_DISMISSED_SHORTCUTS`]. Empty for every other account, and in a file from before
-    /// there were any.
-    #[serde(skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::sync::lenient_list")]
+    /// there were any. (Kept as `removedShortcuts`: a list a test build kept as
+    /// `dismissedShortcuts` also held calendars that only failed to be read, and is let go of.)
+    #[serde(rename = "removedShortcuts", skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::sync::lenient_list")]
     pub dismissed_shortcuts: Vec<String>,
+    /// For an Exchange server account: calendars Outlook lists that couldn't be read while
+    /// MailCraft runs, not added again until it starts anew (never written to the file).
+    #[serde(skip)]
+    pub failed_shortcuts: Vec<String>,
     /// For an Exchange server account: the address books its owner opened by their owner's
     /// address (Open Shared Address Book), kept here only, at most
     /// [`crate::MAX_OPENED_ADDRESS_BOOKS`]. Empty for every other account, and in a file from

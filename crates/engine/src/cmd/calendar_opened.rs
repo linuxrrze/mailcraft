@@ -275,6 +275,7 @@ pub(crate) fn from_shortcuts(s: &mut Session, account: Id, found: &mailcraft_mod
             || owner.opened_calendars.len() >= MAX_OPENED_CALENDARS
             || owner.opened_calendars.iter().any(|opened| opened.address.eq_ignore_ascii_case(&address))
             || owner.dismissed_shortcuts.iter().any(|dismissed| dismissed.eq_ignore_ascii_case(&address))
+            || owner.failed_shortcuts.iter().any(|failed| failed.eq_ignore_ascii_case(&address))
             || s.mailbox.accounts.iter().any(|a| a.is_shared() && a.email.trim().eq_ignore_ascii_case(&address))
             || !listed_copies(s, account, &address).is_empty();
         if skip {
@@ -332,17 +333,18 @@ pub(crate) fn after_list(s: &mut Session, account: Id, refused: &[OpenedRefusal]
         // to date. (Nothing is known when the server couldn't be asked.)
         let removed = !here && refusal.why != OpenedWhy::NoPermission;
         if removed && let Some(owner) = s.mailbox.account_mut(account).ok() {
-            // One that came from Outlook's list and can't be read isn't added again every run;
-            // the owner may still open it by hand (unless nothing is known: the server couldn't be
-            // asked).
+            // One that came from Outlook's list and can't be read isn't added again every run,
+            // only once MailCraft starts anew (it isn't the owner's removal: nothing is kept in
+            // the file), and the owner may still open it by hand. (Unless nothing is known: the
+            // server couldn't be asked.)
             let from_shortcut = owner.opened_calendars.iter().any(|o| o.shortcut && o.address.eq_ignore_ascii_case(&refusal.address));
             owner.opened_calendars.retain(|opened| !opened.address.eq_ignore_ascii_case(&refusal.address));
             if from_shortcut
                 && refusal.why != OpenedWhy::Unreachable
-                && !owner.dismissed_shortcuts.iter().any(|d| d.eq_ignore_ascii_case(&refusal.address))
-                && owner.dismissed_shortcuts.len() < mailcraft_model::MAX_DISMISSED_SHORTCUTS
+                && !owner.failed_shortcuts.iter().any(|d| d.eq_ignore_ascii_case(&refusal.address))
+                && owner.failed_shortcuts.len() < mailcraft_model::MAX_DISMISSED_SHORTCUTS
             {
-                owner.dismissed_shortcuts.push(refusal.address.clone());
+                owner.failed_shortcuts.push(refusal.address.clone());
             }
         }
         said.push(json!({"address": refusal.address, "why": refusal.why, "removed": removed}));
