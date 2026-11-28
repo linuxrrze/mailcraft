@@ -285,3 +285,16 @@ fn a_zone_without_changes_and_hours_that_arent_hours() {
     }
     assert_eq!(working_hours(&with_hours(""), 0), None, "none said");
 }
+
+/// The UTC zone a question is asked in has its two changes on different days: Exchange refuses a
+/// zone whose standard and daylight time change at the same moment ("The specified time zone isn't
+/// valid", seen on a real server), and the stand-in does too.
+#[test]
+fn the_zone_asked_in_has_two_changes_on_different_days() {
+    let ask = mailcraft_model::remote::FreeBusyAsk { people: vec!["bo@example.org".into()], from: 1_791_763_200, to: 1_791_763_200 + 86_400 };
+    let written = GetUserAvailability::new(&ask).unwrap().element().write();
+    let standard = written.split("<t:StandardTime>").nth(1).and_then(|s| s.split("</t:StandardTime>").next()).unwrap().to_owned();
+    let daylight = written.split("<t:DaylightTime>").nth(1).and_then(|s| s.split("</t:DaylightTime>").next()).unwrap().to_owned();
+    assert_ne!(standard, daylight, "{written}");
+    assert!(standard.contains("<t:Bias>0</t:Bias>") && daylight.contains("<t:Bias>0</t:Bias>"), "no change of offset: still UTC");
+}

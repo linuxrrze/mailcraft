@@ -110,6 +110,17 @@ fn utc_only(zone: &Node) -> Result<(), Refusal> {
             return Err(invalid("the stand-in answers in UTC only"));
         }
     }
+    // Two changes on the same day make no rule: Exchange refuses the zone (with a fault that
+    // names no response code), and so does the stand-in.
+    let when = |change: &Node| -> Vec<String> {
+        ["Time", "DayOrder", "Month", "DayOfWeek"]
+            .iter()
+            .map(|name| change.child_in(TYPES, name).map(|n| n.text.trim().to_owned()).unwrap_or_default())
+            .collect()
+    };
+    if when(standard) == when(daylight) {
+        return Err(Refusal { code: "", why: "The specified time zone isn't valid.".into() });
+    }
     Ok(())
 }
 
