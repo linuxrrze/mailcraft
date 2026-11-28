@@ -5290,6 +5290,12 @@ impl MailApp {
         if self.graph_pieces.is_some() {
             crate::software::repaint_after(ctx, std::time::Duration::from_millis(150));
         }
+        // Find a Time's answers (free and busy times, rooms) are taken in here, by the main window,
+        // whose turn it may not be while an appointment's window of its own is in front: it looks
+        // again soon while one is out, or the answer waits until the owner goes to the main window.
+        if self.free_busy.busy() || self.rooms_pending() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(250));
+        }
         self.take_in_sync_answers(now_ms());
         self.poll_auto_replies();
         self.poll_calendar_check();
