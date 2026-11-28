@@ -613,8 +613,12 @@ pub(crate) fn show(app: &mut MailApp, ui: &mut Ui, view: &mut View, meeting: &Me
     let today = (now_here.date, DateTime::at_midnight(now_here.date).minutes_until(now_here));
     // AutoPick, when it is looking: the meeting moves before the grid is drawn.
     let picked = auto_pick_step(view, meeting, &rows, &look, span, &hours, today, now_ms());
+    // What lies under the grid: the legend, AutoPick and the note; and Room Finder's strip (its
+    // list of buildings and up to 140 points of rooms) for a meeting whose calendar an Exchange
+    // server account keeps. The grid leaves room for them, or they would fall off the page.
     let legend_h = 74.0;
-    let grid_h = (height - legend_h).max(HEAD_H + 2.0 * ROW_H);
+    let rooms_h = if crate::room_finder::account_of(app, meeting.calendar).is_some() { 200.0 } else { 0.0 };
+    let grid_h = (height - legend_h - rooms_h).max(HEAD_H + 2.0 * ROW_H);
     let content = vec2(NAME_W + f32::from(DAY as u16) * MINUTE_W, HEAD_H + rows.len() as f32 * ROW_H);
     let mut moved = picked;
     let mut area = egui::ScrollArea::both().id_salt(("scheduling", window)).max_height(grid_h).auto_shrink([false, false]);
