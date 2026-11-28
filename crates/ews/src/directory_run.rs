@@ -243,6 +243,10 @@ impl<E: HttpExchange> Run<'_, E> {
         let mut all: Vec<FolderInfo> = Vec::new();
         // Where every folder listed lies, to tell the ones inside Deleted Items.
         let mut parents: std::collections::HashMap<crate::folder::FolderId, crate::folder::FolderId> = std::collections::HashMap::new();
+        // Their names, for the debug log alone (`RUST_LOG=mailcraft_ews=debug`): where a calendar
+        // the owner doesn't recognise lives.
+        let mut names: std::collections::HashMap<crate::folder::FolderId, String> = std::collections::HashMap::new();
+        let diagnose = log::log_enabled!(log::Level::Debug);
         let mut complete = false;
         let mut offset = 0u32;
         for _ in 0..MAX_PAGES {
@@ -269,6 +273,9 @@ impl<E: HttpExchange> Run<'_, E> {
                 {
                     parents.insert(folder.id.clone(), parent.clone());
                 }
+                if diagnose && names.len() < MAX_PARENTS {
+                    names.insert(folder.id.clone(), folder.display_name.chars().filter(|c| !c.is_control()).take(80).collect());
+                }
             }
             // (A hidden folder is the mailbox's own or a program's: Outlook doesn't show it.)
             all.extend(page.folders.into_iter().filter(|folder| folder.class.eq_ignore_ascii_case(kind.class()) && !folder.hidden));
@@ -277,6 +284,22 @@ impl<E: HttpExchange> Run<'_, E> {
                 break;
             }
             offset = offset.saturating_add(u32::try_from(before).unwrap_or(u32::MAX));
+        }
+        if diagnose {
+            for folder in &all {
+                let parent = folder.parent.as_ref().and_then(|p| names.get(p)).map_or("?", String::as_str);
+                let in_deleted = deleted.as_ref().is_some_and(|d| lies_in(&parents, &folder.id, d));
+                log::debug!(
+                    "ews directory: {:?} folder {:?} in {:?}, class {:?}, hidden {}, in Deleted Items {}, {} items",
+                    kind,
+                    folder.display_name.chars().filter(|c| !c.is_control()).take(80).collect::<String>(),
+                    parent,
+                    folder.class,
+                    folder.hidden,
+                    in_deleted,
+                    folder.total_count.map_or_else(|| "?".to_owned(), |n| n.to_string()),
+                );
+            }
         }
         // What was deleted (a calendar in Deleted Items is a calendar still) is no list of the
         // account's, as in Outlook.
