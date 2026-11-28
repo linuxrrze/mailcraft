@@ -112,7 +112,7 @@ pub struct OpenedCalendar {
 }
 
 /// Most calendars one account may have opened by address.
-pub const MAX_OPENED_CALENDARS: usize = 20;
+pub const MAX_OPENED_CALENDARS: usize = 80;
 
 /// Most addresses of shared calendars Outlook lists that an account remembers the owner removed.
 pub const MAX_DISMISSED_SHORTCUTS: usize = 200;

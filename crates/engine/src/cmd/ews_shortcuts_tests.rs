@@ -75,7 +75,8 @@ fn one_outlook_no_longer_lists_goes_only_when_the_list_is_whole() {
 #[test]
 fn a_shortcut_doesnt_add_past_the_limit_or_for_another_kind_of_account() {
     let (mut s, account) = session();
-    let many: Vec<(String, String)> = (0..40).map(|n| (format!("p{n}@example.org"), format!("P{n}"))).collect();
+    let many: Vec<(String, String)> =
+        (0..mailcraft_model::MAX_OPENED_CALENDARS + 20).map(|n| (format!("p{n}@example.org"), format!("P{n}"))).collect();
     let many: Vec<(&str, &str)> = many.iter().map(|(a, n)| (a.as_str(), n.as_str())).collect();
     apply_ews_directory(&mut s, &found(account, &many, true)).unwrap();
     assert_eq!(opened(&s, account).len(), mailcraft_model::MAX_OPENED_CALENDARS);

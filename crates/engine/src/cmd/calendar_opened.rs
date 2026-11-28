@@ -302,7 +302,9 @@ pub(crate) fn from_shortcuts(s: &mut Session, account: Id, found: &mailcraft_mod
             added = added.saturating_add(1);
         }
     }
-    log::info!("shared calendars from Outlook's list: {} found, {added} added, passed over: {passed:?}", found.calendars.len());
+    // (Not with `{:?}`: the log scrubs whatever is quoted.)
+    let passed: Vec<String> = passed.iter().map(|(why, n)| format!("{n} {why}")).collect();
+    log::info!("shared calendars from Outlook's list: {} found, {added} added, passed over: {}", found.calendars.len(), passed.join(", "));
     let mut removed = 0usize;
     if found.complete {
         let gone: Vec<String> = s
