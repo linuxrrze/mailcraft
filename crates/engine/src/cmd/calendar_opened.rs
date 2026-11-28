@@ -268,17 +268,30 @@ pub(crate) fn from_shortcuts(s: &mut Session, account: Id, found: &mailcraft_mod
     }
     let own = owner.email.trim().to_owned();
     let mut added = 0usize;
+    // Why each that wasn't added was passed over, counted for the log (no addresses).
+    let mut passed: std::collections::BTreeMap<&'static str, usize> = std::collections::BTreeMap::new();
     for shared in found.calendars.iter().take(MAX_OPENED_CALENDARS) {
         let Some(address) = mailcraft_model::mailbox_address(&shared.address) else { continue };
         let Some(owner) = s.mailbox.account(account) else { break };
-        let skip = address.eq_ignore_ascii_case(&own)
-            || owner.opened_calendars.len() >= MAX_OPENED_CALENDARS
-            || owner.opened_calendars.iter().any(|opened| opened.address.eq_ignore_ascii_case(&address))
-            || owner.dismissed_shortcuts.iter().any(|dismissed| dismissed.eq_ignore_ascii_case(&address))
-            || owner.failed_shortcuts.iter().any(|failed| failed.eq_ignore_ascii_case(&address))
-            || s.mailbox.accounts.iter().any(|a| a.is_shared() && a.email.trim().eq_ignore_ascii_case(&address))
-            || !listed_copies(s, account, &address).is_empty();
-        if skip {
+        let why = if address.eq_ignore_ascii_case(&own) {
+            Some("the account's own")
+        } else if owner.opened_calendars.iter().any(|opened| opened.address.eq_ignore_ascii_case(&address)) {
+            Some("open already")
+        } else if owner.opened_calendars.len() >= MAX_OPENED_CALENDARS {
+            Some("past the limit")
+        } else if owner.dismissed_shortcuts.iter().any(|dismissed| dismissed.eq_ignore_ascii_case(&address)) {
+            Some("removed by the owner")
+        } else if owner.failed_shortcuts.iter().any(|failed| failed.eq_ignore_ascii_case(&address)) {
+            Some("couldn't be read before")
+        } else if s.mailbox.accounts.iter().any(|a| a.is_shared() && a.email.trim().eq_ignore_ascii_case(&address)) {
+            Some("a shared mailbox open here")
+        } else if !listed_copies(s, account, &address).is_empty() {
+            Some("listed by the server already")
+        } else {
+            None
+        };
+        if let Some(why) = why {
+            *passed.entry(why).or_default() += 1;
             continue;
         }
         let name: String = shared.name.chars().filter(|c| !c.is_control()).take(256).collect();
@@ -289,6 +302,7 @@ pub(crate) fn from_shortcuts(s: &mut Session, account: Id, found: &mailcraft_mod
             added = added.saturating_add(1);
         }
     }
+    log::info!("shared calendars from Outlook's list: {} found, {added} added, passed over: {passed:?}", found.calendars.len());
     let mut removed = 0usize;
     if found.complete {
         let gone: Vec<String> = s

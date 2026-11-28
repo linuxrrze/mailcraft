@@ -162,7 +162,7 @@ impl<E: HttpExchange> Run<'_, E> {
             match self.shared_calendars().await {
                 Ok(found) => out.shared_calendars = found,
                 Err(Asked::Stop(stop)) => return Err(Asked::Stop(stop)),
-                Err(_) => log::debug!("ews: Outlook's shortcuts to shared calendars couldn't be read"),
+                Err(_) => log::info!("ews shortcuts: Outlook's shortcuts to shared calendars couldn't be read"),
             }
         }
         if request.contacts {
@@ -388,6 +388,7 @@ impl<E: HttpExchange> Run<'_, E> {
         let find = FindFolder::new(DistinguishedFolder::Root, false, 0, 500);
         let folders = self.ask(&find.element(), &|reply| find.answer(reply)).await?;
         let Some(views) = folders.folders.iter().find(|f| f.display_name.trim().eq_ignore_ascii_case(crate::shortcuts::COMMON_VIEWS)) else {
+            log::info!("ews shortcuts: no Common Views folder among the root's {} folders", folders.folders.len());
             return Ok(None);
         };
         let mut found: Vec<crate::shortcuts::SharedCalendar> = Vec::new();
@@ -452,6 +453,11 @@ impl<E: HttpExchange> Run<'_, E> {
         if found.len() > mailcraft_model::MAX_OPENED_CALENDARS {
             complete = false;
         }
+        log::info!(
+            "ews shortcuts: {read} shortcuts read, {} to other people's calendars, {} of them found in the directory, list complete {complete}",
+            found.len(),
+            calendars.len()
+        );
         Ok(Some(mailcraft_model::sync::EwsSharedCalendars { calendars, complete }))
     }
 
