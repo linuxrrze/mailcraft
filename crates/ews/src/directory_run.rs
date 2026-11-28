@@ -246,6 +246,8 @@ impl<E: HttpExchange> Run<'_, E> {
         // Their names, for the debug log alone (`RUST_LOG=mailcraft_ews=debug`): where a calendar
         // the owner doesn't recognise lives.
         let mut names: std::collections::HashMap<crate::folder::FolderId, String> = std::collections::HashMap::new();
+        // And their classes (not the owner's words: logged as they are, where names are scrubbed).
+        let mut classes: std::collections::HashMap<crate::folder::FolderId, String> = std::collections::HashMap::new();
         let diagnose = log::log_enabled!(log::Level::Debug);
         let mut complete = false;
         let mut offset = 0u32;
@@ -275,6 +277,7 @@ impl<E: HttpExchange> Run<'_, E> {
                 }
                 if diagnose && names.len() < MAX_PARENTS {
                     names.insert(folder.id.clone(), folder.display_name.chars().filter(|c| !c.is_control()).take(80).collect());
+                    classes.insert(folder.id.clone(), plain_class(&folder.class));
                 }
             }
             // (A hidden folder is the mailbox's own or a program's: Outlook doesn't show it.)
@@ -288,15 +291,34 @@ impl<E: HttpExchange> Run<'_, E> {
         if diagnose {
             for folder in &all {
                 let parent = folder.parent.as_ref().and_then(|p| names.get(p)).map_or("?", String::as_str);
-                let in_deleted = deleted.as_ref().is_some_and(|d| lies_in(&parents, &folder.id, d));
+                // Where it lies, in words that are no one's: the default folder of its kind, a
+                // folder of some class at some depth, or the top of the mailbox (not listed).
+                let mut depth = 0usize;
+                let mut at = folder.id.clone();
+                while let Some(up) = parents.get(&at).filter(|_| depth < 64) {
+                    depth = depth.saturating_add(1);
+                    at = up.clone();
+                }
+                let place = match folder.parent.as_ref() {
+                    Some(p) if default.as_ref().is_some_and(|d| &d.id == p) => "inside the default folder of its kind".to_owned(),
+                    Some(p) => match classes.get(p) {
+                        Some(class) => format!("inside a folder of class {}", if class.is_empty() { "none" } else { class }),
+                        None => "at the top of the mailbox".to_owned(),
+                    },
+                    None => "somewhere the server didn't say".to_owned(),
+                };
+                let is_default = default.as_ref().is_some_and(|d| d.id == folder.id);
                 log::debug!(
-                    "ews directory: {:?} folder {:?} in {:?}, class {:?}, hidden {}, in Deleted Items {}, {} items",
+                    "ews directory: {:?} folder {:?} in {:?} (default {}, {}, depth {}), class {}, hidden {}, in Deleted Items {}, {} items",
                     kind,
                     folder.display_name.chars().filter(|c| !c.is_control()).take(80).collect::<String>(),
                     parent,
-                    folder.class,
+                    is_default,
+                    place,
+                    depth,
+                    plain_class(&folder.class),
                     folder.hidden,
-                    in_deleted,
+                    deleted.as_ref().is_some_and(|d| lies_in(&parents, &folder.id, d)),
                     folder.total_count.map_or_else(|| "?".to_owned(), |n| n.to_string()),
                 );
             }
@@ -999,6 +1021,12 @@ fn windows_zone(zone: &str) -> String {
     let zone = zone.trim();
     let named = if zone.is_empty() { Some(mailcraft_time::Zone::system()) } else { mailcraft_time::Zone::named(zone) };
     named.and_then(mailcraft_time::Zone::windows_name).map(str::to_owned).unwrap_or_default()
+}
+
+/// A folder class as it can be logged: letters and digits alone, its dots as spaces (so the log's
+/// scrubbing doesn't take `IPF.Appointment` for a host name), at most 64 characters.
+fn plain_class(class: &str) -> String {
+    class.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '.').map(|c| if c == '.' { ' ' } else { c }).take(64).collect()
 }
 
 /// The most folders whose place is kept while the mailbox's folders are listed.
