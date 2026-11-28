@@ -61,8 +61,9 @@ fn hostile_rights_and_owners_are_clamped() {
 fn calendars_opened_by_address_are_capped_and_cleaned() {
     let mut mb = Mailbox::with_local_account("Ada", "ada@example.org");
     let account = mb.accounts[0].id;
-    let mut list: Vec<OpenedCalendar> =
-        (0..60).map(|n| OpenedCalendar { address: format!("p{n}@example.org"), name: format!("P{n}\r\n"), ..Default::default() }).collect();
+    let mut list: Vec<OpenedCalendar> = (0..MAX_OPENED_CALENDARS + 40)
+        .map(|n| OpenedCalendar { address: format!("p{n}@example.org"), name: format!("P{n}\r\n"), ..Default::default() })
+        .collect();
     list.push(OpenedCalendar { address: "P1@EXAMPLE.org".into(), ..Default::default() });
     list.insert(0, OpenedCalendar { address: " ".into(), ..Default::default() });
     mb.account_mut(account).unwrap().opened_calendars = list;
