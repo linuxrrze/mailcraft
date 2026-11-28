@@ -183,7 +183,9 @@ impl<E: HttpExchange> Run<'_, E> {
                 let read = match self.read_calendars(request, Some(address), Some(address), true).await {
                     // Not to be listed, only its free and busy times may be had (a calendar
                     // shared for those alone): drawn from them instead, as Outlook shows one.
-                    Err(Asked::Code(ResponseCode::AccessDenied)) => {
+                    // (Exchange answers a folder the account may not open as not found as often as
+                    // it says so.)
+                    Err(Asked::Code(ResponseCode::AccessDenied | ResponseCode::ItemNotFound)) => {
                         self.free_busy_calendar(request, address).await.map(|(list, events)| (list, vec![events], 0))
                     }
                     other => other,
