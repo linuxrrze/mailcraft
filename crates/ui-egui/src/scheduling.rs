@@ -533,6 +533,11 @@ fn auto_pick_step(
 /// Lay the page out in `height` points of `ui`, for the window numbered `window`. When the
 /// meeting's band was moved or stretched, the start and end it has now are answered.
 pub(crate) fn show(app: &mut MailApp, ui: &mut Ui, view: &mut View, meeting: &Meeting, window: u64, height: f32) -> Shown {
+    // The answers to its questions are taken in here too, not only by the main window's frame: an
+    // appointment's window of its own is drawn without that frame running, and an answer would
+    // wait until the owner went to the main window (each look is a `try_recv`: nothing blocks).
+    app.poll_free_busy();
+    app.poll_rooms();
     let t = Tokens::get(ui.ctx());
     let twelve = app.session.prefs.twelve_hour;
     let midnight = DateTime::at_midnight(meeting.day);
