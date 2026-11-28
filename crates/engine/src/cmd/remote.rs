@@ -4099,11 +4099,17 @@ pub fn apply_calendars(s: &mut Session, download: &CalendarsDownload) -> CmdResu
     let gone: Vec<Id> = if download.complete {
         // (One opened by address goes only when the owner removes it: a list that hasn't it, for
         // a calendar that couldn't be read just now, takes nothing away.)
+        // (Nor one of a person whose calendars couldn't be read this time: what was read of
+        // theirs stays as it was.)
+        let refused_owner = |calendar: &Calendar| {
+            calendar.owner.as_ref().is_some_and(|o| download.refused.iter().any(|r| r.address.trim().eq_ignore_ascii_case(o.address.trim())))
+        };
         let followed = |calendar: &&Calendar| {
             calendar.origin.account == account
                 && !calendar.origin.id.is_empty()
                 && !listed.contains(&calendar.origin.id)
                 && !is_opened(&calendar.origin.id)
+                && !refused_owner(calendar)
         };
         mailbox.calendars.iter().filter(followed).map(|calendar| calendar.id).collect()
     } else {

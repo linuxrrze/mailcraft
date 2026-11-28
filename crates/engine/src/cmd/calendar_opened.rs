@@ -332,7 +332,18 @@ pub(crate) fn after_list(s: &mut Session, account: Id, refused: &[OpenedRefusal]
         // to date. (Nothing is known when the server couldn't be asked.)
         let removed = !here && refusal.why != OpenedWhy::NoPermission;
         if removed && let Some(owner) = s.mailbox.account_mut(account).ok() {
+            // One that came from Outlook's list and can't be read isn't added again every run;
+            // the owner may still open it by hand (unless nothing is known: the server couldn't be
+            // asked).
+            let from_shortcut = owner.opened_calendars.iter().any(|o| o.shortcut && o.address.eq_ignore_ascii_case(&refusal.address));
             owner.opened_calendars.retain(|opened| !opened.address.eq_ignore_ascii_case(&refusal.address));
+            if from_shortcut
+                && refusal.why != OpenedWhy::Unreachable
+                && !owner.dismissed_shortcuts.iter().any(|d| d.eq_ignore_ascii_case(&refusal.address))
+                && owner.dismissed_shortcuts.len() < mailcraft_model::MAX_DISMISSED_SHORTCUTS
+            {
+                owner.dismissed_shortcuts.push(refusal.address.clone());
+            }
         }
         said.push(json!({"address": refusal.address, "why": refusal.why, "removed": removed}));
     }

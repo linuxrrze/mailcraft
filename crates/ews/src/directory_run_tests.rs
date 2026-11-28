@@ -722,8 +722,13 @@ fn a_calendar_shared_for_free_and_busy_alone_is_drawn_from_those() {
 #[test]
 fn a_calendar_that_tells_nothing_at_all_is_said_to_be_unread() {
     let result = opened_by_address(&FreeBusyOnly { deny_folder: true, nothing_at_all: true });
-    assert_eq!(result.errors, ["Couldn't read a calendar that was shared with the account"]);
+    // Said for that calendar, with the server's reason, and kept as a refusal for it alone.
+    let [said] = result.errors.as_slice() else { panic!("{:?}", result.errors) };
+    assert!(said.starts_with("Couldn't read the calendar of bo@example.org: the server"), "{said}");
     assert!(result.events.is_empty());
+    if let Some(list) = result.calendars.as_ref() {
+        assert!(list.refused.iter().any(|r| r.address == "bo@example.org"), "{list:?}");
+    }
 }
 
 /// A server that answers every `DeleteItem` with `code`.

@@ -199,10 +199,17 @@ impl<E: HttpExchange> Run<'_, E> {
                 match read {
                     Ok((mut list, events, failed)) => {
                         if failed > 0 {
-                            out.errors.push("Couldn't read a calendar that was shared with the account".to_owned());
+                            out.errors.push(format!("Couldn't read every calendar shared by {address}"));
                         }
                         if let Some(own) = out.calendars.as_mut() {
-                            own.complete &= list.complete;
+                            // (Another person's calendars that weren't all read take nothing of
+                            // theirs away, and say nothing about the account's own list.)
+                            if !list.complete {
+                                own.refused.push(mailcraft_model::remote::OpenedRefusal {
+                                    address: address.to_owned(),
+                                    why: mailcraft_model::remote::OpenedWhy::Unreachable,
+                                });
+                            }
                             own.calendars.append(&mut list.calendars);
                             // More than are kept: those past the cap aren't listed, and a list that
                             // isn't whole takes nothing away.
@@ -217,11 +224,15 @@ impl<E: HttpExchange> Run<'_, E> {
                         out.events.extend(events);
                     }
                     Err(Asked::Stop(stop)) => return Err(Asked::Stop(stop)),
-                    Err(_) => {
+                    Err(asked) => {
+                        let (why, said) = shared_refusal(&asked);
+                        log::info!("ews directory: a calendar opened by address couldn't be read: {said}");
+                        // Said for that calendar alone: the account's own list stays whole, and
+                        // what was read of that person's before stays as it was.
                         if let Some(list) = out.calendars.as_mut() {
-                            list.complete = false;
+                            list.refused.push(mailcraft_model::remote::OpenedRefusal { address: address.to_owned(), why });
                         }
-                        out.errors.push("Couldn't read a calendar that was shared with the account".to_owned());
+                        out.errors.push(format!("Couldn't read the calendar of {address}: {said}"));
                     }
                 }
             }
@@ -1231,6 +1242,20 @@ fn windows_zone(zone: &str) -> String {
     let zone = zone.trim();
     let named = if zone.is_empty() { Some(mailcraft_time::Zone::system()) } else { mailcraft_time::Zone::named(zone) };
     named.and_then(mailcraft_time::Zone::windows_name).map(str::to_owned).unwrap_or_default()
+}
+
+/// Why a calendar opened by address couldn't be read, as the engine keeps it, and in words.
+fn shared_refusal(asked: &Asked) -> (mailcraft_model::remote::OpenedWhy, String) {
+    use mailcraft_model::remote::OpenedWhy;
+    match asked {
+        Asked::Code(ResponseCode::AccessDenied) => (OpenedWhy::NoRights, "the server says this account may not read it".to_owned()),
+        Asked::Code(ResponseCode::NonExistentMailbox | ResponseCode::FolderNotFound) => {
+            (OpenedWhy::NoSuchPerson, "the server has no such mailbox or calendar".to_owned())
+        }
+        Asked::Code(code) => (OpenedWhy::NoRights, format!("the server answered {code}")),
+        Asked::Bad => (OpenedWhy::Unreachable, "the server's answer couldn't be read".to_owned()),
+        _ => (OpenedWhy::Unreachable, "the server couldn't be asked just now".to_owned()),
+    }
 }
 
 /// A folder class as it can be logged: letters and digits alone, its dots as spaces (so the log's
