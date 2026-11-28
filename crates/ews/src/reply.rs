@@ -180,9 +180,19 @@ fn retry_after_ms(value: Option<&str>) -> u32 {
 /// writes `MessageXml` in the types' namespace as often as the errors'.)
 fn read_fault(fault: &Node) -> Error {
     let detail = fault.child("detail");
-    let code = detail
-        .and_then(|detail| detail.child("ResponseCode"))
-        .map_or_else(|| ResponseCode::Other(String::new()), |code| ResponseCode::from_name(&code.text));
+    // Without a response code in its detail, the fault's own code names it (`a:ErrorSchemaValidation`,
+    // `s:Client`: its local part), and what it says is logged, cut short (the log scrubs it further).
+    let code = match detail.and_then(|detail| detail.child("ResponseCode")) {
+        Some(code) => ResponseCode::from_name(&code.text),
+        None => {
+            let named = fault.child("faultcode").map(|c| c.text.trim()).unwrap_or_default();
+            let local = named.rsplit(':').next().unwrap_or_default();
+            let said: String =
+                fault.child("faultstring").map(|s| s.text.trim()).unwrap_or_default().chars().filter(|c| !c.is_control()).take(300).collect();
+            log::info!("ews: the server answered with a fault without a response code: {local}: {said}");
+            ResponseCode::from_name(local)
+        }
+    };
     let (busy, wait) = busy_of(&code, detail.and_then(|detail| detail.child("MessageXml")), None);
     if busy { Error::Busy { back_off_ms: wait.unwrap_or(DEFAULT_BACK_OFF_MS) } } else { Error::Server(code) }
 }
