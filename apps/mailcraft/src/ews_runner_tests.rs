@@ -300,3 +300,6 @@ fn a_certificate_question_wins_over_a_tls_reason_and_a_piece_under_way_is_left_a
     let under_way = EwsMailResult { errors: vec![NO_SECURE_LINE.into()], partial: true, ..Default::default() };
     assert_eq!(settled(under_way.clone(), None, Some(CBC), None), under_way);
 }
+
+#[path = "ews_called_off_tests.rs"]
+mod called_off;

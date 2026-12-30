@@ -23,7 +23,7 @@ msgid "\"{address}\" isn't an address mail can be sent to"
 msgstr "„{address}“ není adresa, na kterou lze poslat poštu"
 
 #. interface, what a command says
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/senders.rs crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/senders.rs
+#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/senders.rs crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
 msgid "\"{address}\" isn't an e-mail address"
 msgstr "„{address}“ není e-mailová adresa"
@@ -2059,6 +2059,18 @@ msgstr "Také"
 #, fuzzy
 msgid "Also Hotmail, Live and MSN"
 msgstr "Také Hotmail, Live a MSN"
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+#, fuzzy
+msgid "Always Cc"
+msgstr "Vždy v kopii"
+
+#. what a command says
+#: crates/engine/src/cmd/account.rs
+#, fuzzy
+msgid "Always Cc takes at most {n} addresses"
+msgstr "Pole Vždy v kopii pojme nejvýše {n} adres"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -5278,6 +5290,12 @@ msgstr "Nelze číst účty GNOME. Zkontrolujte přístup k online účtům GNOM
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
+msgid "Couldn't ask the server how full the mailbox is"
+msgstr "Nepodařilo se zeptat serveru, jak plná je poštovní schránka"
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync.rs
+#, fuzzy
 msgid "Couldn't ask the server which folders are other people's"
 msgstr "Nepodařilo se zjistit od serveru, které složky patří jiným lidem"
 
@@ -6688,7 +6706,7 @@ msgid "Downloading the organisation's address book…"
 msgstr "Stahuje se adresář organizace…"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/reading.rs
 #, fuzzy
 msgid "Downloading the whole message…"
 msgstr "Stahuji celou zprávu…"
@@ -14984,6 +15002,12 @@ msgid "Once it has worked, your system's credential store keeps it for next time
 msgstr "Jakmile to bude fungovat, úložiště přihlašovacích údajů systému si ho uchová pro příště. Nikdy se nezapisuje do poštovní schránky."
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "Once it is full, the server takes no new mail. Delete mail you no longer need, and empty Deleted Items."
+msgstr "Jakmile bude plná, server nepřijme žádnou novou poštu. Odstraňte poštu, kterou už nepotřebujete, a vyprázdněte složku Odstraněná pošta."
+
+#. interface
 #: crates/ui-egui/src/dav_password_ask.rs crates/ui-egui/src/dav_settings.rs
 #, fuzzy
 msgid "Once the server has taken it, MailCraft keeps it in your system's credential store, as File › Options lets it."
@@ -16734,6 +16758,12 @@ msgstr "Fialová"
 #, fuzzy
 msgid "Purple category"
 msgstr "Fialová kategorie"
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+#, fuzzy
+msgid "Put on the Cc line of each new message, reply and forward from this account. You can take them out before sending."
+msgstr "Přidají se do pole Kopie u každé nové zprávy, odpovědi a přeposlání z tohoto účtu. Před odesláním je můžete odebrat."
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -20887,6 +20917,12 @@ msgid "Something did not go through, or did not arrive as it was sent. The steps
 msgstr "Něco neprošlo nebo nedorazilo tak, jak bylo odesláno. Níže uvedené kroky říkají co."
 
 #. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "Something was shared, but the message you are writing couldn't be saved first: {why}"
+msgstr "Něco bylo sdíleno, ale zprávu, kterou píšete, se nejprve nepodařilo uložit: {why}"
+
+#. interface
 #: crates/ui-egui/src/dav_settings.rs
 #, fuzzy
 msgid "Something you deleted here wasn't deleted on the previous calendar server, and is still there: {titles}."
@@ -21160,10 +21196,16 @@ msgid "Stop this GIF"
 msgstr "Zastavit tento GIF"
 
 #. interface
-#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/sync_panel.rs
+#: crates/ui-egui/src/ews_push_lane.rs
 #, fuzzy
 msgid "Stop this Send/Receive; what has arrived stays"
 msgstr "Zastavit toto Odeslat/přijmout; co přišlo, zůstane"
+
+#. interface
+#: crates/ui-egui/src/ews_push_lane.rs
+#, fuzzy
+msgid "Stop this download"
+msgstr "Zastavit toto stahování"
 
 #. interface
 #: crates/ui-egui/src/ews_setup.rs
@@ -22174,6 +22216,12 @@ msgid "The attached message has no files"
 msgstr "Přiložená zpráva neobsahuje žádné soubory"
 
 #. interface
+#: crates/ui-egui/src/drag_out.rs
+#, fuzzy
+msgid "The attachment couldn't be dragged out: its file couldn't be read or written."
+msgstr "Přílohu se nepodařilo přetáhnout ven: její soubor nešlo přečíst nebo zapsat."
+
+#. interface
 #: crates/ui-egui/src/attachment_preview.rs
 #, fuzzy
 msgid "The attachment preview could not be opened."
@@ -22198,7 +22246,7 @@ msgid "The browser keeps no mailbox file to encrypt"
 msgstr "Prohlížeč neuchovává žádný soubor poštovní schránky, který by šlo zašifrovat"
 
 #. interface
-#: crates/ui-egui/src/opened_message.rs
+#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/shared_in.rs
 #, fuzzy
 msgid "The browser opens no files from the system"
 msgstr "Prohlížeč neotevírá soubory ze systému"
@@ -22792,6 +22840,12 @@ msgid "The download was called off."
 msgstr "Stahování bylo zrušeno."
 
 #. interface
+#: crates/ui-egui/src/graph_fetch.rs
+#, fuzzy
+msgid "The download was stopped, and what was waiting for it was called off."
+msgstr "Stahování bylo zastaveno a to, co na ně čekalo, bylo zrušeno."
+
+#. interface
 #: crates/ui-egui/src/attachment_open.rs
 #, fuzzy
 msgid "The draft isn't open any more"
@@ -23203,6 +23257,18 @@ msgid "The mailbox is encrypted on this computer. Its key is in the system's cre
 msgstr "Poštovní schránka je v tomto počítači zašifrovaná. Její klíč je v úložišti přihlašovacích údajů systému."
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "The mailbox is full: {used} of {limit}"
+msgstr "Poštovní schránka je plná: {used} z {limit}"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "The mailbox is nearly full: {used} of {limit}"
+msgstr "Poštovní schránka je téměř plná: {used} z {limit}"
+
+#. interface
 #: crates/ui-egui/src/mailbox_encryption.rs
 #, fuzzy
 msgid "The mailbox is no longer encrypted on this computer."
@@ -23423,6 +23489,12 @@ msgstr "Zpráva, kterou píšete, obsahuje neuložené změny."
 #, fuzzy
 msgid "The message you were writing was saved to Drafts; a link opened a new one"
 msgstr "Zpráva, kterou jste psali, byla uložena do Konceptů; odkaz otevřel novou"
+
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "The message you were writing was saved to Drafts; what was shared is in a new one"
+msgstr "Zpráva, kterou jste psali, byla uložena do Konceptů; sdílený obsah je v nové"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -27667,6 +27739,12 @@ msgid "What was remembered may still be in the system's credential store, in ent
 msgstr "To, co bylo zapamatováno, může být stále v úložišti přihlašovacích údajů systému, v položkách s názvem MailCraft."
 
 #. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "What was shared couldn't be opened: {why}"
+msgstr "Sdílený obsah se nepodařilo otevřít: {why}"
+
+#. interface
 #: crates/ui-egui/src/graph_fetch.rs
 #, fuzzy
 msgid "What was waiting for the form to be closed was called off: another download took its place."
@@ -28932,6 +29010,12 @@ msgid "a file is being imported into this mailbox: wait for it to finish, then s
 msgstr "do této schránky se importuje soubor: počkejte na dokončení a pak uložte jinam"
 
 #. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "a file is larger than {mb} MB"
+msgstr "soubor je větší než {mb} MB"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a folder can't be put before itself"
@@ -30059,6 +30143,12 @@ msgstr "je to druh obrázku, který zde nelze zobrazit"
 msgid "it is a kind of picture that can't be shown here (AVIF or HEIC)"
 msgstr "je to druh obrázku, který zde nelze zobrazit (AVIF nebo HEIC)"
 
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "it is damaged"
+msgstr "je poškozený"
+
 #. interface
 #: crates/ui-egui/src/reading/images.rs
 #, fuzzy
@@ -30076,6 +30166,12 @@ msgstr "je příliš velký na zobrazení"
 #, fuzzy
 msgid "it is too long for the platform"
 msgstr "je pro platformu příliš dlouhé"
+
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "it isn't something this version of MailCraft can take"
+msgstr "tato verze MailCraftu ho neumí přijmout"
 
 #. name
 #: crates/engine/src/cmd/rules.rs
@@ -30262,6 +30358,12 @@ msgstr "víc příznaků, než pojme jeden výpis"
 #, fuzzy
 msgid "more than {max} folders"
 msgstr "víc než {max} složek"
+
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "more than {n} files were shared at once"
+msgstr "najednou bylo sdíleno více než {n} souborů"
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -31852,6 +31954,12 @@ msgstr "soubor je prázdný"
 msgid "the file is larger than a file of Public keys can be (1 MB)"
 msgstr "soubor je větší, než může být soubor s veřejnými klíči (1 MB)"
 
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "the files are larger than {mb} MB together"
+msgstr "soubory jsou dohromady větší než {mb} MB"
+
 #. interface
 #: crates/ui-egui/src/mailbox_encryption.rs
 #, fuzzy
@@ -33107,6 +33215,12 @@ msgid "there is no search"
 msgstr "není žádné hledání"
 
 #. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "there is nothing in it"
+msgstr "nic v něm není"
+
+#. what a command says
 #: crates/engine/src/cmd/account.rs
 #, fuzzy
 msgid "there is nothing to take in"
@@ -34086,6 +34200,12 @@ msgid "{folder}: {done} of {total}"
 msgstr "{folder}: {done} z {total}"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "{free} free of {limit} on the server"
+msgstr "Na serveru je volno {free} z {limit}"
+
+#. interface
 #: crates/ui-egui/src/reading/signature.rs
 #, fuzzy
 msgid "{from} to {until}"
@@ -34484,6 +34604,12 @@ msgstr "{name} není účet serveru Exchange"
 msgid "{name} isn't an address a shared mailbox can be opened at"
 msgstr "{name} není adresa, na které lze otevřít sdílenou poštovní schránku"
 
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "{name} isn't attached: {why}"
+msgstr "{name} není v příloze: {why}"
+
 #. what a command says
 #: crates/engine/src/cmd/account.rs
 #, fuzzy
@@ -34555,12 +34681,6 @@ msgstr "{name} s vámi sdílí kalendář."
 #, fuzzy
 msgid "{name} shared a calendar with you. It is in your calendar list."
 msgstr "{name} s vámi sdílí kalendář. Je ve vašem seznamu kalendářů."
-
-#. what a command says
-#: crates/engine/src/cmd/folder.rs
-#, fuzzy
-msgid "{name} stays at the top of its account's folders"
-msgstr "{name} zůstává nahoře ve složkách účtu"
 
 #. interface
 #: crates/ui-egui/src/reading/invitation.rs
@@ -35733,6 +35853,15 @@ msgid "{n} of 9"
 msgstr "{n} z 9"
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+#, fuzzy
+msgid "{n} of its {times} times in the next 12 months conflicts with something on your calendar"
+msgid_plural "{n} of its {times} times in the next 12 months conflict with something on your calendar"
+msgstr[0] "{n} z {times} termínů v příštích 12 měsících koliduje s něčím ve vašem kalendáři"
+msgstr[1] "{n} z {times} termínů v příštích 12 měsících kolidují s něčím ve vašem kalendáři"
+msgstr[2] "{n} z {times} termínů v příštích 12 měsících koliduje s něčím ve vašem kalendáři"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "{n} of them is a meeting with people invited: moving it makes the account's server send them the invitation by mail."
@@ -36025,6 +36154,15 @@ msgid_plural "{n} things in it didn't fit with the rest and were put right."
 msgstr[0] "{n} věc v ní nezapadala do zbytku a byla opravena."
 msgstr[1] "{n} věci v ní nezapadaly do zbytku a byly opraveny."
 msgstr[2] "{n} věcí v ní nezapadalo do zbytku a bylo opraveno."
+
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "{n} thing you shared can't be attached"
+msgid_plural "{n} things you shared can't be attached"
+msgstr[0] "{n} sdílenou věc nelze přiložit"
+msgstr[1] "{n} sdílené věci nelze přiložit"
+msgstr[2] "{n} sdílených věcí nelze přiložit"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/gmail_tabs.rs crates/ui-egui/src/nav.rs
@@ -36602,6 +36740,11 @@ msgstr "−Řádky"
 #~ msgid "Use YYYY-MM-DD"
 #~ msgstr "Použijte RRRR-MM-DD"
 
+#, fuzzy
+#~ msgid "{name} stays at the top of its account's folders"
+#~ msgstr "{name} zůstává nahoře ve složkách účtu"
+
+#, fuzzy
 #~ msgid "An encrypted mailbox was kept here, and its encrypted content is still beside it. But its file is gone, or another one that isn't encrypted is in its place. A cloud drive may not have brought it here yet, or someone may have replaced it."
 #~ msgstr "Byla tu zašifrovaná poštovní schránka a její zašifrovaný obsah je stále vedle ní. Její soubor však chybí, nebo je na jeho místě jiný, který není zašifrovaný. Cloudový disk ho sem možná ještě nepřenesl, nebo ho někdo nahradil."
 

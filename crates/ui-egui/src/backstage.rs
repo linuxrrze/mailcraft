@@ -412,6 +412,32 @@ fn info(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
                 ui.add_space(4.0);
             }
         }
+        // How much of its room on the server is left, where the server says it (#2089).
+        if let Some(quota) = a.quota.filter(|quota| quota.limit > 0) {
+            let size = |bytes| mailcraft_model::size_label_in(crate::i18n::current(), bytes);
+            let left = crate::i18n::fmt(
+                tl!("{free} free of {limit} on the server"),
+                &[("free", &size(quota.limit.saturating_sub(quota.used))), ("limit", &size(quota.limit))],
+            );
+            let share = (quota.used as f64 / quota.limit as f64).clamp(0.0, 1.0) as f32;
+            let full = quota.nearly_full();
+            let row = crate::rtl::line(ui, |ui| {
+                ui.add_space(36.0);
+                // (Drawn here: a `ProgressBar`'s empty part can't be told from the page.)
+                let (bar, _) = ui.allocate_exact_size(vec2(140.0, 6.0), Sense::hover());
+                let mut taken = bar;
+                if crate::rtl::is_rtl() {
+                    taken.min.x = bar.max.x - bar.width() * share;
+                } else {
+                    taken.max.x = bar.min.x + bar.width() * share;
+                }
+                ui.painter().rect_filled(bar, 3.0, t.border);
+                ui.painter().rect_filled(taken, 3.0, if full { t.orange } else { t.accent });
+                ui.label(egui::RichText::new(left).font(regular(11.5)).color(if full { t.orange } else { t.text_dim }));
+            });
+            app.hit.add("accountQuota", a.id, row.response.rect);
+            ui.add_space(4.0);
+        }
         // Whether the owner's permission for a shared mailbox's calendars was given (#70); Ask
         // again is on the line of the account it is opened through.
         if a.is_shared()

@@ -71,6 +71,10 @@ const RELIST_AFTER: i64 = 3_600;
 /// A resource the server gave no ETag for is read again after this many seconds: nothing else
 /// shows that it changed.
 const REREAD_AFTER: i64 = 86_400;
+/// Which addresses are the owner's own is asked again after this many seconds, and after one that
+/// had no answer.
+const OWN_AFTER: i64 = 86_400;
+const OWN_AGAIN: i64 = 3_600;
 /// At most this many resources an account is remembered by in [`Session::dav_seen`].
 const MAX_SEEN: usize = 50_000;
 
@@ -1211,6 +1215,7 @@ fn forget_asked(s: &mut Session, account: Id) {
     *generation = generation.wrapping_add(1);
     s.dav_listed.remove(&account);
     s.dav_asked.remove(&account);
+    s.dav_own_asked.remove(&account);
     s.dav_asked_from.remove(&account);
 }
 
@@ -1370,6 +1375,7 @@ fn request(s: &mut Session, v: &Value) -> CmdResult {
         contacts: false,
         list_homes,
         server: server.identity(&account.email),
+        own_addresses: own_due(s, account.id, server, now),
         collections,
         no_room: s.mailbox.calendars.len() >= MAX_CALENDARS,
         generation: s.dav_generation.get(&account.id).copied().unwrap_or(0),
@@ -1381,10 +1387,39 @@ fn request(s: &mut Session, v: &Value) -> CmdResult {
     // (After every other, even within one second.)
     let turn = now.max(s.dav_asked.values().map(|(at, _)| *at).max().map_or(i64::MIN, |last| last.saturating_add(1)));
     s.dav_asked.insert(ask.account, (turn, times.wrapping_add(1)));
+    if ask.own_addresses {
+        s.dav_own_asked.insert(ask.account, now);
+    }
     let from = ask.collections.iter().map(|c| (c.href.clone(), (c.sync_token.clone(), c.ctag.clone()))).collect();
     s.dav_asked_from.insert(ask.account, from);
     note_going(s, &ask);
     Ok(json!({"ask": ask}))
+}
+
+/// Whether the server is asked now which addresses are the owner's ([`mailcraft_model::DavOwn`]): once
+/// a day, and an hour after no answer.
+fn own_due(s: &Session, account: Id, server: &DavServer, now: i64) -> bool {
+    let over = |at: i64, after: i64| now.saturating_sub(at) >= after || at > now;
+    over(server.own.at, OWN_AFTER) && s.dav_own_asked.get(&account).is_none_or(|at| over(*at, OWN_AGAIN))
+}
+
+/// Takes in what the server said of the owner's addresses, in place of what it said before; no answer
+/// leaves that. Whether anything changed.
+fn take_own(s: &mut Session, account: Id, download: &DavDownload) -> bool {
+    let Some(said) = &download.own_addresses else {
+        // (A run that brought as much as it may never came to it: the next one asks.)
+        if download.problem == DavProblem::Limits {
+            s.dav_own_asked.remove(&account);
+        }
+        return false;
+    };
+    s.dav_own_asked.remove(&account);
+    let now = s.now();
+    let Ok(a) = s.mailbox.account_mut(account) else { return false };
+    let own = mailcraft_model::DavOwn::said(&a.email, said, now);
+    let Some(dav) = a.dav.as_mut().filter(|dav| dav.own != own) else { return false };
+    dav.own = own;
+    true
 }
 
 /// Keeps with each waiting change that `ask` sends that it goes, and as what: its answer may be
@@ -1703,6 +1738,7 @@ fn take_in(s: &mut Session, download: &DavDownload) -> Result<Took, CmdError> {
             s.dav_listed.insert(account, now);
         }
     }
+    changed |= take_own(s, account, download);
     let found = found_there(s, account, download);
     changed |= take_created(s, account, &found, true, &offset_at, &mut took);
     changed |= take_created(s, account, &download.created, false, &offset_at, &mut took);

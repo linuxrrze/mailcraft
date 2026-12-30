@@ -22,6 +22,8 @@ mod agent_leaves_compose_tests;
 #[cfg(test)]
 mod agent_owners_message_tests;
 #[cfg(test)]
+mod always_cc_tests;
+#[cfg(test)]
 mod answered_tests;
 #[cfg(test)]
 mod auto_link_tests;
@@ -218,6 +220,8 @@ pub mod organisation;
 #[cfg(test)]
 mod outgoing_own_sign_in_tests;
 #[cfg(test)]
+mod own_addresses_tests;
+#[cfg(test)]
 mod parts_cut_tests;
 #[cfg(test)]
 mod pasted_look_tests;
@@ -233,6 +237,8 @@ mod picture_link_tests;
 mod picture_tests;
 #[cfg(test)]
 mod protected_moves_tests;
+#[cfg(test)]
+mod quota_tests;
 pub mod quote_edit;
 #[cfg(test)]
 mod quote_edit_tests;

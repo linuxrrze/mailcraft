@@ -82,6 +82,8 @@ pub const MAX_REDIRECTS: usize = 5;
 
 #[path = "dav_cards.rs"]
 mod cards;
+#[path = "dav_own.rs"]
+mod own;
 
 /// What one run may spend.
 #[derive(Clone, Debug)]
@@ -685,6 +687,10 @@ impl Run<'_> {
             if let Err(Fail::Stop(problem)) = ended {
                 return Err(Fail::Stop(problem));
             }
+        }
+        // (Last, so that a server that stumbles over it has been read.)
+        if ask.own_addresses {
+            out.own_addresses = self.ask_own_addresses(homes, &ask.email);
         }
         Ok(())
     }

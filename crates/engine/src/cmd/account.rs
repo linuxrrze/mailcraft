@@ -16,8 +16,8 @@ use mailcraft_model::sync::{
     summary_line_in,
 };
 use mailcraft_model::{
-    Account, AccountKind, ClientAuth, Directory, EwsServer, FlagStatus, Folder, FolderKind, GoaAccount, Id, JmapServer, MailIdentity, Mailbox,
-    Message, OAuth, OAuthProvider, Pending, Queued, Rgb, SaslChoice, Security, Server, ZimbraServer, clean_name, keywords,
+    Account, AccountKind, Address, ClientAuth, Directory, EwsServer, FlagStatus, Folder, FolderKind, GoaAccount, Id, JmapServer, MailIdentity,
+    Mailbox, Message, OAuth, OAuthProvider, Pending, Queued, Rgb, SaslChoice, Security, Server, ZimbraServer, clean_name, keywords,
 };
 use serde_json::{Map, Value, json};
 
@@ -55,7 +55,7 @@ pub fn specs() -> Vec<CommandSpec> {
     ]
 }
 
-const ACCOUNT: &str = r##"{"email": string, "displayName"?: string, "name"?: string (what the folder pane calls the account; empty: its address), "username"?: string, "incoming"?: {"host": string, "port"?: number, "security"?: "tls"|"starttls"|"none"} | null, "outgoing"?: same | null, "outgoingWithoutSignIn"?: bool (the outgoing server takes mail without a sign-in, a relay: it is never shown the password; not for an account that signs in on the provider's page), "outgoingOwnSignIn"?: bool (the outgoing server signs in with a user name and password of its own; not for an account that signs in on the provider's page or has no outgoing server), "outgoingUsername"?: string (the name it knows the owner by; empty: the account's user name), "skipSentAppend"?: bool (an IMAP account: leave saving copies of sent messages to the server; off unless turned on), "auth"?: "password"|"oauth2" (oauth2: sign in on the provider's page), "provider"?: "microsoft"|"google"|"custom" (custom: the owner's own identity provider, an OpenID Connect or OAuth 2.0 server in front of their own IMAP and SMTP servers; an IMAP account only; with `auth` password, microsoft and google are ignored, like `clientId` and `tenant`, and custom is refused), "clientId"?: string (required for custom: the client registered there for MailCraft), "tenant"?: string, "issuer"?: string|null (custom: the identity provider's https:// address, from which its sign-in addresses are found), "authorizeUrl"?: string|null, "tokenUrl"?: string|null, "revokeUrl"?: string|null (custom: its sign-in, token and revocation addresses, https:// ones, as found from the issuer or typed), "scopes"?: string|null (custom: what the tokens are asked for besides openid email offline_access, separated by spaces), "mechanism"?: "auto"|"oauthbearer"|"xoauth2" (custom: how the mail servers are given the token; auto: OAUTHBEARER when the server offers it, else XOAUTH2), "clientAuth"?: "basic"|"post" (custom: how a client secret goes to the token and revocation addresses: basic, the default, in the Authorization header as RFC 6749 §2.3.1 has every provider take it; post, in the form, for a provider that lists only that), "issuerInResponse"?: bool (custom: the provider says its page names itself, `iss`, when it sends the owner back, RFC 9207; then an answer without it is refused, and one naming another issuer always is), "baseScopes"?: string|null (custom: which of openid email offline_access the tokens are asked for, when the provider lists its scopes and lacks some of them, as Discover finds; null: all three), "redirectPort"?: number|null (custom: the port on this computer the provider's page sends the owner back to; null: any free one; refused for microsoft and google, whose sign-ins always take any free port), "hasSecret"?: bool (custom: whether a client secret for it is kept in the system's credential store; the window sets it with the secret), "asCustom"?: bool (with an address, scopes or a mechanism for a Microsoft or Google account: set it up for an own identity provider instead, starting from the values it had; without it such a change is refused), — a client secret is never a parameter, nor is any token: they are kept in the system's credential store, "directory"?: "organisation"|"personal" (which kind of Microsoft account signs in, when the sign-in said), "kind"?: "imap"|"local"|"microsoft"|"jmap"|"exchange"|"zimbra" (microsoft: kept in step through Microsoft Graph, no mail servers; jmap: kept in step over JMAP, no mail servers; exchange: an Exchange server account, kept in step through Exchange Web Services, no mail servers; zimbra: a Zimbra account, kept in step through the Zimbra server's web service, no mail servers, only while Zimbra accounts are being tested: MAILCRAFT_ZIMBRA=1), "zimbra"?: {"url": string (the https:// address of the server's web client), "username"?: string (default the e-mail address), "trusted"?: string (the SHA-256 fingerprint of the one certificate trusted for this account besides the system's)} (a Zimbra account's server; the password is never a setting), "ews"?: {"url": string (the https:// address of the server's Exchange Web Services, `…/EWS/Exchange.asmx`), "username"?: string (DOMAIN\user or a UPN; default the e-mail address), "trusted"?: string (the SHA-256 fingerprint of the one certificate trusted for this account besides the system's), "cloudArchive"?: bool (the automatic setup found the mailbox's online archive kept in Exchange Online, which isn't shown)} (an Exchange server account's server; the password is never a setting), "jmap"?: {"session": string (the https:// address of the server's JMAP session resource), "bearer"?: bool (the secret is a bearer token, not the account's password)} (a JMAP account's server; the secret is never a setting), "goa"?: {"id": string, "provider": string} (add only: explicit GNOME account selection by the user or an authorised caller, including MCP and the control channel), "color"?: "#RRGGBB" | null (the account's colour: a dot by its name in the folder pane and a stripe on its mail in a list of more than one account's; a new account is given one of the palette's that no other has unless this says, null for none), "timeZone"?: zone | null (the time zone the times of its mail are shown in, in the list and the reading pane, by a name `calendar.timeZones` lists, such as America/Halifax; null: the one in File › Options, this computer's unless another is chosen there, as for a new account)}"##;
+const ACCOUNT: &str = r##"{"email": string, "displayName"?: string, "name"?: string (what the folder pane calls the account; empty: its address), "alwaysCc"?: string (Always Cc: up to 20 addresses separated by commas, put on the Cc line of each new message, reply and forward from the account; empty: none), "username"?: string, "incoming"?: {"host": string, "port"?: number, "security"?: "tls"|"starttls"|"none"} | null, "outgoing"?: same | null, "outgoingWithoutSignIn"?: bool (the outgoing server takes mail without a sign-in, a relay: it is never shown the password; not for an account that signs in on the provider's page), "outgoingOwnSignIn"?: bool (the outgoing server signs in with a user name and password of its own; not for an account that signs in on the provider's page or has no outgoing server), "outgoingUsername"?: string (the name it knows the owner by; empty: the account's user name), "skipSentAppend"?: bool (an IMAP account: leave saving copies of sent messages to the server; off unless turned on), "auth"?: "password"|"oauth2" (oauth2: sign in on the provider's page), "provider"?: "microsoft"|"google"|"custom" (custom: the owner's own identity provider, an OpenID Connect or OAuth 2.0 server in front of their own IMAP and SMTP servers; an IMAP account only; with `auth` password, microsoft and google are ignored, like `clientId` and `tenant`, and custom is refused), "clientId"?: string (required for custom: the client registered there for MailCraft), "tenant"?: string, "issuer"?: string|null (custom: the identity provider's https:// address, from which its sign-in addresses are found), "authorizeUrl"?: string|null, "tokenUrl"?: string|null, "revokeUrl"?: string|null (custom: its sign-in, token and revocation addresses, https:// ones, as found from the issuer or typed), "scopes"?: string|null (custom: what the tokens are asked for besides openid email offline_access, separated by spaces), "mechanism"?: "auto"|"oauthbearer"|"xoauth2" (custom: how the mail servers are given the token; auto: OAUTHBEARER when the server offers it, else XOAUTH2), "clientAuth"?: "basic"|"post" (custom: how a client secret goes to the token and revocation addresses: basic, the default, in the Authorization header as RFC 6749 §2.3.1 has every provider take it; post, in the form, for a provider that lists only that), "issuerInResponse"?: bool (custom: the provider says its page names itself, `iss`, when it sends the owner back, RFC 9207; then an answer without it is refused, and one naming another issuer always is), "baseScopes"?: string|null (custom: which of openid email offline_access the tokens are asked for, when the provider lists its scopes and lacks some of them, as Discover finds; null: all three), "redirectPort"?: number|null (custom: the port on this computer the provider's page sends the owner back to; null: any free one; refused for microsoft and google, whose sign-ins always take any free port), "hasSecret"?: bool (custom: whether a client secret for it is kept in the system's credential store; the window sets it with the secret), "asCustom"?: bool (with an address, scopes or a mechanism for a Microsoft or Google account: set it up for an own identity provider instead, starting from the values it had; without it such a change is refused), — a client secret is never a parameter, nor is any token: they are kept in the system's credential store, "directory"?: "organisation"|"personal" (which kind of Microsoft account signs in, when the sign-in said), "kind"?: "imap"|"local"|"microsoft"|"jmap"|"exchange"|"zimbra" (microsoft: kept in step through Microsoft Graph, no mail servers; jmap: kept in step over JMAP, no mail servers; exchange: an Exchange server account, kept in step through Exchange Web Services, no mail servers; zimbra: a Zimbra account, kept in step through the Zimbra server's web service, no mail servers, only while Zimbra accounts are being tested: MAILCRAFT_ZIMBRA=1), "zimbra"?: {"url": string (the https:// address of the server's web client), "username"?: string (default the e-mail address), "trusted"?: string (the SHA-256 fingerprint of the one certificate trusted for this account besides the system's)} (a Zimbra account's server; the password is never a setting), "ews"?: {"url": string (the https:// address of the server's Exchange Web Services, `…/EWS/Exchange.asmx`), "username"?: string (DOMAIN\user or a UPN; default the e-mail address), "trusted"?: string (the SHA-256 fingerprint of the one certificate trusted for this account besides the system's), "cloudArchive"?: bool (the automatic setup found the mailbox's online archive kept in Exchange Online, which isn't shown)} (an Exchange server account's server; the password is never a setting), "jmap"?: {"session": string (the https:// address of the server's JMAP session resource), "bearer"?: bool (the secret is a bearer token, not the account's password)} (a JMAP account's server; the secret is never a setting), "goa"?: {"id": string, "provider": string} (add only: explicit GNOME account selection by the user or an authorised caller, including MCP and the control channel), "color"?: "#RRGGBB" | null (the account's colour: a dot by its name in the folder pane and a stripe on its mail in a list of more than one account's; a new account is given one of the palette's that no other has unless this says, null for none), "timeZone"?: zone | null (the time zone the times of its mail are shown in, in the list and the reading pane, by a name `calendar.timeZones` lists, such as America/Halifax; null: the one in File › Options, this computer's unless another is chosen there, as for a new account)}"##;
 
 fn has_server(s: &Session) -> Option<&'static str> {
     if s.mailbox.accounts.iter().any(|a| a.kind.has_server()) {
@@ -555,6 +555,29 @@ fn found_username(template: &str, email: &str, domain: &str) -> String {
     if filled.chars().count() > 254 { email.to_string() } else { filled }
 }
 
+/// Most addresses an account's Always Cc may have.
+pub const MAX_ALWAYS_CC: usize = 20;
+
+/// The addresses of an account's Always Cc as typed (#1996), each checked and kept once.
+fn always_cc(typed: &str) -> Result<Vec<Address>, CmdError> {
+    let mut list: Vec<Address> = Vec::new();
+    for mut address in Address::parse_list(&typed.replace(['\r', '\n', '\0'], " ")) {
+        // (No longer than an address may be, so that the question an agent's change asks shows all of it.)
+        if !address.is_valid() || address.email.chars().count() > mailcraft_model::MAX_ADDRESS {
+            return Err(failed!("\"{address}\" isn't an e-mail address", address = address.email));
+        }
+        if list.iter().any(|x| x.same_mailbox(&address)) {
+            continue;
+        }
+        if list.len() >= MAX_ALWAYS_CC {
+            return Err(failed!("Always Cc takes at most {n} addresses", n = MAX_ALWAYS_CC));
+        }
+        address.name = clean_name(&address.name).unwrap_or_default();
+        list.push(address);
+    }
+    Ok(list)
+}
+
 fn apply_fields(a: &mut Account, v: &Value) -> Result<(), CmdError> {
     // (What a kept client secret is kept under, before the change.)
     let kept_for = secret_kept_under(a);
@@ -768,6 +791,11 @@ fn apply_fields(a: &mut Account, v: &Value) -> Result<(), CmdError> {
     }
     if !a.outgoing_own_sign_in {
         a.outgoing_username.clear();
+    }
+    match v.get("alwaysCc") {
+        None => {}
+        Some(Value::String(typed)) => a.always_cc = always_cc(typed)?,
+        Some(_) => return Err(bad("`alwaysCc` is a string: addresses separated by commas, or empty for none")),
     }
     match v.get("skipSentAppend") {
         None => {}
@@ -1306,11 +1334,23 @@ fn edit(s: &mut Session, v: &Value) -> CmdResult {
     if !a.email.trim().eq_ignore_ascii_case(before.email.trim()) || session(&a) != session(&before) {
         a.sender_state.clear();
     }
+    // So is what its calendar server said of the owner's other addresses.
+    if let Some(dav) = a.dav.as_mut().filter(|_| !a.email.trim().eq_ignore_ascii_case(before.email.trim())) {
+        dav.own = Default::default();
+        // (And it is asked anew at once, whatever was asked for the old address. Put aside first: a
+        // refusal further down gives it back.)
+        s.put_dav_aside();
+        s.dav_own_asked.remove(&id);
+    }
     let had_books = before.contacts_in_dav();
     // What its server said its mailbox takes mail at was said of that mailbox: another address,
     // server, sign-in name or kind is another one, whose server is asked again (#3005 review).
     if !before.same_mailbox(&a) {
         (a.server_addresses, a.server_addresses_looked_up) = (None, false);
+    }
+    // So with how full it is (#2089).
+    if !before.same_imap_mailbox(&a) {
+        a.quota = None;
     }
     // A shared mailbox is its address, read with its owner's sign-in (#70): another address
     // would be another mailbox under the same folders' ids.
@@ -1661,7 +1701,7 @@ fn list(s: &mut Session, _: &Value) -> CmdResult {
         .pane_order()
         .into_iter()
         .map(|a| {
-            json!({"id": a.id, "isDefault": default == Some(a.id), "name": a.name, "email": a.email, "displayName": a.display_name, "kind": a.kind, "username": a.username, "incoming": a.incoming, "outgoing": a.outgoing, "outgoingWithoutSignIn": a.outgoing_without_sign_in, "outgoingUsername": a.outgoing_username, "outgoingOwnSignIn": a.outgoing_own_sign_in, "skipSentAppend": a.skip_sent_append, "signature": a.signature, "replySignature": a.reply_signature(), "auth": if a.goa.is_some() { "goa" } else if a.oauth.is_some() { "oauth2" } else { "password" }, "oauth": a.oauth, "goa": a.goa, "downloadInFull": a.download_in_full, "keepOffline": s.mailbox.keep_offline_of(a.id), "askBeforeDeletingConversation": s.mailbox.asks_before_deleting_conversation(a.id), "askToKeepInStep": !s.mailbox.owner_of(a.id).unwrap_or(a).skip_sync_question, "categoriesOnServer": a.categories_on_server(), "desktopMailAlerts": !a.mute_desktop_mail, "gmail": a.is_gmail(), "showGmailCategories": a.shows_gmail_categories(), "alertPrimaryOnly": a.is_gmail() && a.alert_primary_only, "color": a.color.map(Rgb::hex), "timeZone": (!a.time_zone.is_empty()).then_some(&a.time_zone), "sharedOf": a.shared_of, "archiveOf": a.archive_of, "jmap": jmap_shown(a), "ews": ews_shown(a), "zimbra": zimbra_shown(a), "signInNeeded": a.sign_in_needed})
+            json!({"id": a.id, "isDefault": default == Some(a.id), "name": a.name, "email": a.email, "displayName": a.display_name, "kind": a.kind, "username": a.username, "incoming": a.incoming, "outgoing": a.outgoing, "outgoingWithoutSignIn": a.outgoing_without_sign_in, "outgoingUsername": a.outgoing_username, "outgoingOwnSignIn": a.outgoing_own_sign_in, "skipSentAppend": a.skip_sent_append, "signature": a.signature, "replySignature": a.reply_signature(), "alwaysCc": mailcraft_model::format_list(&a.always_cc), "quota": a.quota, "auth": if a.goa.is_some() { "goa" } else if a.oauth.is_some() { "oauth2" } else { "password" }, "oauth": a.oauth, "goa": a.goa, "downloadInFull": a.download_in_full, "keepOffline": s.mailbox.keep_offline_of(a.id), "askBeforeDeletingConversation": s.mailbox.asks_before_deleting_conversation(a.id), "askToKeepInStep": !s.mailbox.owner_of(a.id).unwrap_or(a).skip_sync_question, "categoriesOnServer": a.categories_on_server(), "desktopMailAlerts": !a.mute_desktop_mail, "gmail": a.is_gmail(), "showGmailCategories": a.shows_gmail_categories(), "alertPrimaryOnly": a.is_gmail() && a.alert_primary_only, "color": a.color.map(Rgb::hex), "timeZone": (!a.time_zone.is_empty()).then_some(&a.time_zone), "sharedOf": a.shared_of, "archiveOf": a.archive_of, "jmap": jmap_shown(a), "ews": ews_shown(a), "zimbra": zimbra_shown(a), "signInNeeded": a.sign_in_needed})
         })
         .collect();
     Ok(json!({"accounts": accounts, "signatures": s.mailbox.signatures}))
@@ -1754,6 +1794,8 @@ pub fn sign_in_identity(a: &Account) -> String {
         keep_categories: _,
         server_addresses: _,
         server_addresses_looked_up: _,
+        always_cc: _,
+        quota: _,
     } = a;
     let lower = |text: &str| text.trim().to_lowercase();
     // (A server may tell `Ada` from `ada`; the address itself is one, whatever its case.)
@@ -2109,17 +2151,25 @@ pub fn waiting_changes(s: &Session, account: Id) -> HashSet<String> {
     const MOST: usize = 500;
     let mb = &s.mailbox;
     let mut out = HashSet::new();
-    if mb.account(account).is_some_and(|a| a.kind == AccountKind::Microsoft) {
-        out.extend(super::graph_mail::folder_changes(mb, account, MOST).0.iter().map(|c| format!("{c:?}")));
+    let kind = mb.account(account).map(|a| a.kind);
+    if matches!(kind, Some(AccountKind::Microsoft | AccountKind::Exchange)) {
+        out.extend(super::graph_mail::folder_changes(mb, account, MOST).0.iter().map(|c| match c {
+            // (By its id alone: what was in it is no change of its own.)
+            mailcraft_model::sync::FolderChange::Delete { id, .. } => format!("delete folder {id}"),
+            c => format!("{c:?}"),
+        }));
         for mut change in super::graph_up::message_changes(s, account, MOST).0 {
-            // (The time a flag is completed is the time of asking: no change of its own.)
+            // (The day a flag starts and the time it is completed are those of asking: no change of
+            // their own.)
             if let mailcraft_model::sync::MessageChange::Update { flag: Some(flag), .. } = &mut change {
-                flag.completed = None;
+                (flag.start, flag.completed) = (None, None);
             }
             out.insert(format!("{change:?}"));
         }
         // (A draft saved again is another change: each save is counted.)
         out.extend(super::graph_drafts::waiting(mb, account).map(|(m, d)| format!("draft {} {}", m.id, d.saves)));
+    } else if kind == Some(AccountKind::Jmap) {
+        out.extend(super::jmap_up::changes(mb, account, MOST).0.iter().map(|c| format!("{c:?}")));
     } else {
         out.extend(remote_ops(s, account, MOST, false).0.iter().map(|op| format!("{op:?}")));
     }
@@ -2821,6 +2871,15 @@ fn take_in_news(s: &mut Session, account: Id, result: &mut SyncResult) -> (Count
     adopt_listed(mb, account, &mut on_server, &result.listed, result.namespaces.as_ref());
     if !result.listed.is_empty() {
         mark_unlisted(mb, account, result);
+    }
+    // The list carries the figure the run began with and a later piece the new one; a limit of
+    // nothing says the server no longer tells (#2089). Not of a server or sign-in name the
+    // account has left since the run began.
+    if (!result.listed.is_empty() || result.quota.is_some())
+        && let Ok(a) = mb.account_mut(account)
+        && (result.server.is_empty() || result.server == a.sign_in_server(false))
+    {
+        a.quota = result.quota.filter(|quota| quota.limit > 0);
     }
     if result.listed_all {
         nowhere_for_sent_copies(mb, account, lang, &mut result.errors);
@@ -3950,7 +4009,7 @@ fn came_down(mb: &mut Mailbox, on_server: &mut OnServer, folder: Id, id: Id, the
         m.message_id = theirs.message_id.clone();
     }
     merge_flags(mb, id, RemoteFlags::of(theirs, theirs.uid));
-    merge_keywords(mb, id, &keywords::known(&theirs.keywords.words), theirs.keywords.cut);
+    merge_keywords(mb, id, &keywords::known_on_arrival(&theirs.keywords), theirs.keywords.cut);
     on_server.by_uid.insert((folder, theirs.uid), id);
     Some(id)
 }
@@ -4802,7 +4861,7 @@ fn take_in(
         m.id = 0;
         m.folder = folder;
         m.synced = (uid != 0).then(|| RemoteFlags::of(&m, uid));
-        let words = keywords::known(&m.keywords.words);
+        let words = keywords::known_on_arrival(&m.keywords);
         let spelled = spellings(mb, account, &words);
         keywords::arrived(&mut m, &words, |name| spelled.iter().find(|s| same_category(s, name)).cloned());
         // A copy of mail moved or deleted here: neither new nor sorted, while it waits.

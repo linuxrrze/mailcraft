@@ -55,6 +55,10 @@ pub struct Quirks {
     pub bare_401: bool,
     /// A `PUT` answers without an `ETag` (RFC 4791 §5.3.4: the server may change what it stored).
     pub no_put_etag: bool,
+    /// What `calendar-user-address-set` of the principal holds; empty: the server hasn't it.
+    pub user_addresses: Vec<String>,
+    /// Its `calendar-user-type`; empty: not said.
+    pub user_type: String,
     /// It signs in with Digest (RFC 7616) and not with Basic, as Baïkal does (#3373); a nonce is good
     /// for this many requests, and then too old (`stale=true`).
     pub digest: Option<usize>,
@@ -505,6 +509,10 @@ fn value(res: &Res, s: &State, layout: &Layout, ns: &str, name: &str) -> Option<
         (DAV, "sync-token", Res::Coll(c)) if !s.quirks.no_sync_collection => token(c.rev),
         (DAV, "current-user-principal", _) => url(layout.principal),
         (CALDAV, "calendar-home-set", Res::Principal) => url(layout.cal_home),
+        (CALDAV, "calendar-user-address-set", Res::Principal) if !s.quirks.user_addresses.is_empty() => {
+            s.quirks.user_addresses.iter().map(|a| format!("<d:href>{}</d:href>", escape(a))).collect()
+        }
+        (CALDAV, "calendar-user-type", Res::Principal) if !s.quirks.user_type.is_empty() => escape(&s.quirks.user_type),
         (CARDDAV, "addressbook-home-set", Res::Principal) if !s.quirks.google => url(layout.card_home),
         (CALDAV, "supported-calendar-component-set", Res::Coll(c)) if !c.address_book => {
             if c.tasks_only { "<c:comp name=\"VTODO\"/>" } else { "<c:comp name=\"VEVENT\"/><c:comp name=\"VTODO\"/>" }.into()

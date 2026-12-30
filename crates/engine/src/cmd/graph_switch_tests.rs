@@ -59,6 +59,7 @@ fn mailbox() -> (Session, Ids) {
     let local_message = mb.add_message(message(local_folder, "Lentil soup", 0)).unwrap();
     let server = |host: &str| Some(Server { host: host.into(), port: 993, ..Default::default() });
     let account = mb.add_account(Account {
+        quota: Some(mailcraft_model::Quota { used: 95, limit: 100 }),
         email: OWNER.into(),
         kind: AccountKind::Imap,
         incoming: server("outlook.office365.com"),
@@ -246,6 +247,7 @@ fn switching_backs_up_first_and_keeps_what_only_is_here() {
     // A Microsoft account kept in step through Graph, with no mail servers and its sign-in.
     let a = s.mailbox.account(ids.account).unwrap();
     assert_eq!((a.kind, a.incoming.is_none(), a.outgoing.is_none(), a.graph_switch), (AccountKind::Microsoft, true, true, GraphSwitch::NotAsked));
+    assert_eq!(a.quota, None);
     assert!(a.oauth.is_some());
     // What the server has is gone here, to come down afresh.
     assert!(s.mailbox.message(ids.on_server).is_none() && s.mailbox.message(ids.server_draft).is_none());

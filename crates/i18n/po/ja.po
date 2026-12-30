@@ -25,7 +25,7 @@ msgid "\"{address}\" isn't an address mail can be sent to"
 msgstr "「{address}」はメールを送信できるアドレスではありません"
 
 #. interface, what a command says
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/senders.rs crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/senders.rs
+#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/senders.rs crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
 msgid "\"{address}\" isn't an e-mail address"
 msgstr "「{address}」はメール アドレスではありません"
@@ -2053,6 +2053,18 @@ msgstr "さらに"
 #, fuzzy
 msgid "Also Hotmail, Live and MSN"
 msgstr "Hotmail、Live、MSN も対象"
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+#, fuzzy
+msgid "Always Cc"
+msgstr "常に CC"
+
+#. what a command says
+#: crates/engine/src/cmd/account.rs
+#, fuzzy
+msgid "Always Cc takes at most {n} addresses"
+msgstr "「常に CC」に指定できるアドレスは {n} 件までです"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -5266,6 +5278,12 @@ msgstr "GNOME アカウントを読み取ることができませんでした。
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
+msgid "Couldn't ask the server how full the mailbox is"
+msgstr "メールボックスの使用量をサーバーに問い合わせできませんでした"
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync.rs
+#, fuzzy
 msgid "Couldn't ask the server which folders are other people's"
 msgstr "どのフォルダーが他のユーザーのものかをサーバーに問い合わせできませんでした"
 
@@ -6672,7 +6690,7 @@ msgid "Downloading the organisation's address book…"
 msgstr "組織のアドレス帳をダウンロードしています…"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/reading.rs
 #, fuzzy
 msgid "Downloading the whole message…"
 msgstr "メッセージ全体をダウンロードしています…"
@@ -14934,6 +14952,12 @@ msgid "Once it has worked, your system's credential store keeps it for next time
 msgstr "一度成功すると、次回のためにシステムの資格情報ストアに保存されます。メールボックスには書き込まれません。"
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "Once it is full, the server takes no new mail. Delete mail you no longer need, and empty Deleted Items."
+msgstr "いっぱいになると、サーバーは新しいメールを受け取りません。不要なメールを削除し、削除済みアイテムを空にしてください。"
+
+#. interface
 #: crates/ui-egui/src/dav_password_ask.rs crates/ui-egui/src/dav_settings.rs
 #, fuzzy
 msgid "Once the server has taken it, MailCraft keeps it in your system's credential store, as File › Options lets it."
@@ -16680,6 +16704,12 @@ msgstr "紫"
 #, fuzzy
 msgid "Purple category"
 msgstr "紫の分類"
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+#, fuzzy
+msgid "Put on the Cc line of each new message, reply and forward from this account. You can take them out before sending."
+msgstr "このアカウントからの新しいメッセージ、返信、転送の CC 行に追加されます。送信前に削除できます。"
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -20823,6 +20853,12 @@ msgid "Something did not go through, or did not arrive as it was sent. The steps
 msgstr "正常に処理されなかったか、送信したとおりに届かなかったものがあります。詳細は以下の手順を参照してください。"
 
 #. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "Something was shared, but the message you are writing couldn't be saved first: {why}"
+msgstr "共有を受け取りましたが、作成中のメッセージを先に保存できませんでした: {why}"
+
+#. interface
 #: crates/ui-egui/src/dav_settings.rs
 #, fuzzy
 msgid "Something you deleted here wasn't deleted on the previous calendar server, and is still there: {titles}."
@@ -21094,10 +21130,16 @@ msgid "Stop this GIF"
 msgstr "この GIF を停止"
 
 #. interface
-#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/sync_panel.rs
+#: crates/ui-egui/src/ews_push_lane.rs
 #, fuzzy
 msgid "Stop this Send/Receive; what has arrived stays"
 msgstr "この送受信を中止します。受信済みのものはそのまま残ります"
+
+#. interface
+#: crates/ui-egui/src/ews_push_lane.rs
+#, fuzzy
+msgid "Stop this download"
+msgstr "このダウンロードを中止"
 
 #. interface
 #: crates/ui-egui/src/ews_setup.rs
@@ -22108,6 +22150,12 @@ msgid "The attached message has no files"
 msgstr "添付されたメッセージにファイルはありません"
 
 #. interface
+#: crates/ui-egui/src/drag_out.rs
+#, fuzzy
+msgid "The attachment couldn't be dragged out: its file couldn't be read or written."
+msgstr "添付ファイルをウィンドウの外へドラッグできませんでした。ファイルの読み取りまたは書き込みができませんでした。"
+
+#. interface
 #: crates/ui-egui/src/attachment_preview.rs
 #, fuzzy
 msgid "The attachment preview could not be opened."
@@ -22132,7 +22180,7 @@ msgid "The browser keeps no mailbox file to encrypt"
 msgstr "ブラウザーには、暗号化するメールボックス ファイルがありません"
 
 #. interface
-#: crates/ui-egui/src/opened_message.rs
+#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/shared_in.rs
 #, fuzzy
 msgid "The browser opens no files from the system"
 msgstr "ブラウザーはシステムからファイルを開きません"
@@ -22718,6 +22766,12 @@ msgid "The download was called off."
 msgstr "ダウンロードが中止されました。"
 
 #. interface
+#: crates/ui-egui/src/graph_fetch.rs
+#, fuzzy
+msgid "The download was stopped, and what was waiting for it was called off."
+msgstr "ダウンロードを停止し、それを待っていた操作を中止しました。"
+
+#. interface
 #: crates/ui-egui/src/attachment_open.rs
 #, fuzzy
 msgid "The draft isn't open any more"
@@ -23127,6 +23181,18 @@ msgid "The mailbox is encrypted on this computer. Its key is in the system's cre
 msgstr "このコンピューター上のメールボックスは暗号化されています。鍵はシステムの資格情報ストアにあります。"
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "The mailbox is full: {used} of {limit}"
+msgstr "メールボックスがいっぱいです: {used} / {limit}"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "The mailbox is nearly full: {used} of {limit}"
+msgstr "メールボックスがほぼいっぱいです: {used} / {limit}"
+
+#. interface
 #: crates/ui-egui/src/mailbox_encryption.rs
 #, fuzzy
 msgid "The mailbox is no longer encrypted on this computer."
@@ -23347,6 +23413,12 @@ msgstr "作成中のメッセージに、保存されていない変更があり
 #, fuzzy
 msgid "The message you were writing was saved to Drafts; a link opened a new one"
 msgstr "作成中のメッセージは下書きに保存されました。リンクから新しいメッセージが開きました"
+
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "The message you were writing was saved to Drafts; what was shared is in a new one"
+msgstr "作成中のメッセージは下書きに保存されました。共有された内容は新しいメッセージにあります"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -27539,6 +27611,12 @@ msgid "What was remembered may still be in the system's credential store, in ent
 msgstr "記憶された内容が、システムの資格情報ストアの MailCraft という名前の項目にまだ残っている可能性があります。"
 
 #. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "What was shared couldn't be opened: {why}"
+msgstr "共有された内容を開けませんでした: {why}"
+
+#. interface
 #: crates/ui-egui/src/graph_fetch.rs
 #, fuzzy
 msgid "What was waiting for the form to be closed was called off: another download took its place."
@@ -28798,6 +28876,12 @@ msgid "a file is being imported into this mailbox: wait for it to finish, then s
 msgstr "このメールボックスにファイルをインポートしています: 終わるのを待ってから、別の場所に保存してください"
 
 #. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "a file is larger than {mb} MB"
+msgstr "{mb} MB を超えるファイルがあります"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a folder can't be put before itself"
@@ -29915,6 +29999,12 @@ msgstr "ここでは表示できない種類の画像です"
 msgid "it is a kind of picture that can't be shown here (AVIF or HEIC)"
 msgstr "ここでは表示できない種類の画像です (AVIF または HEIC)"
 
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "it is damaged"
+msgstr "破損しています"
+
 #. interface
 #: crates/ui-egui/src/reading/images.rs
 #, fuzzy
@@ -29932,6 +30022,12 @@ msgstr "大きすぎて表示できません"
 #, fuzzy
 msgid "it is too long for the platform"
 msgstr "プラットフォームの制限に対して長すぎます"
+
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "it isn't something this version of MailCraft can take"
+msgstr "このバージョンの MailCraft では受け取れない形式です"
 
 #. name
 #: crates/engine/src/cmd/rules.rs
@@ -30118,6 +30214,12 @@ msgstr "1 つの一覧で保持できる数を超えるフラグがあります"
 #, fuzzy
 msgid "more than {max} folders"
 msgstr "{max} 個を超えるフォルダー"
+
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "more than {n} files were shared at once"
+msgstr "一度に {n} 個を超えるファイルが共有されました"
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -31704,6 +31806,12 @@ msgstr "ファイルが空です"
 msgid "the file is larger than a file of Public keys can be (1 MB)"
 msgstr "ファイルが公開鍵ファイルとして扱える大きさ (1 MB) を超えています"
 
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "the files are larger than {mb} MB together"
+msgstr "ファイルの合計が {mb} MB を超えています"
+
 #. interface
 #: crates/ui-egui/src/mailbox_encryption.rs
 #, fuzzy
@@ -32959,6 +33067,12 @@ msgid "there is no search"
 msgstr "検索がありません"
 
 #. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "there is nothing in it"
+msgstr "中身がありません"
+
+#. what a command says
 #: crates/engine/src/cmd/account.rs
 #, fuzzy
 msgid "there is nothing to take in"
@@ -33932,6 +34046,12 @@ msgid "{folder}: {done} of {total}"
 msgstr "{folder}: {done} / {total}"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "{free} free of {limit} on the server"
+msgstr "サーバーの空き容量 {free} / {limit}"
+
+#. interface
 #: crates/ui-egui/src/reading/signature.rs
 #, fuzzy
 msgid "{from} to {until}"
@@ -34328,6 +34448,12 @@ msgstr "{name}は Exchange サーバーのアカウントではありません"
 msgid "{name} isn't an address a shared mailbox can be opened at"
 msgstr "{name}は、共有メールボックスを開けるアドレスではありません"
 
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "{name} isn't attached: {why}"
+msgstr "{name} は添付されていません: {why}"
+
 #. what a command says
 #: crates/engine/src/cmd/account.rs
 #, fuzzy
@@ -34399,12 +34525,6 @@ msgstr "{name}が予定表を共有しました。"
 #, fuzzy
 msgid "{name} shared a calendar with you. It is in your calendar list."
 msgstr "{name}が予定表を共有しました。予定表の一覧に追加されています。"
-
-#. what a command says
-#: crates/engine/src/cmd/folder.rs
-#, fuzzy
-msgid "{name} stays at the top of its account's folders"
-msgstr "{name}はアカウントのフォルダーの先頭に表示されたままです"
 
 #. interface
 #: crates/ui-egui/src/reading/invitation.rs
@@ -35341,6 +35461,13 @@ msgid "{n} of 9"
 msgstr "{n} / 9"
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+#, fuzzy
+msgid "{n} of its {times} times in the next 12 months conflicts with something on your calendar"
+msgid_plural "{n} of its {times} times in the next 12 months conflict with something on your calendar"
+msgstr[0] "今後 12 か月の {times} 回のうち {n} 回が、予定表のほかの予定と重なっています"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "{n} of them is a meeting with people invited: moving it makes the account's server send them the invitation by mail."
@@ -35573,6 +35700,13 @@ msgstr[0] "仮承諾 {n}"
 msgid "{n} thing in it didn't fit with the rest and was put right."
 msgid_plural "{n} things in it didn't fit with the rest and were put right."
 msgstr[0] "その中の{n} 件が他と整合しなかったため、修正されました。"
+
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "{n} thing you shared can't be attached"
+msgid_plural "{n} things you shared can't be attached"
+msgstr[0] "共有された {n} 件は添付できません"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/gmail_tabs.rs crates/ui-egui/src/nav.rs
@@ -36124,6 +36258,11 @@ msgstr "−行"
 #~ msgid "Use YYYY-MM-DD"
 #~ msgstr "YYYY-MM-DD の形式で入力してください"
 
+#, fuzzy
+#~ msgid "{name} stays at the top of its account's folders"
+#~ msgstr "{name}はアカウントのフォルダーの先頭に表示されたままです"
+
+#, fuzzy
 #~ msgid "An encrypted mailbox was kept here, and its encrypted content is still beside it. But its file is gone, or another one that isn't encrypted is in its place. A cloud drive may not have brought it here yet, or someone may have replaced it."
 #~ msgstr "ここには暗号化されたメールボックスが保管されており、暗号化された内容はまだ隣にあります。しかし、そのファイルがないか、暗号化されていない別のファイルに置き換わっています。クラウド ドライブがまだここに届けていないか、誰かが置き換えた可能性があります。"
 

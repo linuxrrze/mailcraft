@@ -2502,6 +2502,18 @@ fn clip(s: &str, n: usize) -> String {
     if clean.chars().count() > n { format!("{}…", clean.chars().take(n).collect::<String>()) } else { clean.to_string() }
 }
 
+/// Who the account copies on all its mail from now on (#1996), every address whole: a copy of the
+/// owner's mail goes to each.
+fn always_cc_said(new: &mailcraft_model::Account) -> String {
+    match new.always_cc.as_slice() {
+        [] => "; its mail is no longer sent as Cc to anybody by itself".to_string(),
+        list => {
+            let to: Vec<String> = list.iter().map(|a| format!("\u{201c}{}\u{201d}", clip(&a.email, mailcraft_model::MAX_ADDRESS))).collect();
+            format!("; every message written from it is sent as Cc to {} too", to.join(", "))
+        }
+    }
+}
+
 /// How an account signs in, as what an agent asks to allow says it: where the owner's sign-in and
 /// tokens go (the sign-in page, the token and revocation addresses, the client), which identity
 /// provider it names and the permissions it asks for, and how it is checked. For a change
@@ -4047,7 +4059,8 @@ fn what_it_does(s: &Session, id: &str, params: &Value) -> String {
             // (And where its sign-in goes, when it signs in on a provider's page: an own identity
             // provider's addresses are where the owner's sign-in and tokens go, #1844 review.)
             let signs_in = new.as_ref().map(|new| sign_in_said(None, new)).unwrap_or_default();
-            format!("add the account {}, which connects to {to}{signs_in}", clip(st("email"), 80))
+            let always_cc = new.as_ref().filter(|new| !new.always_cc.is_empty()).map(always_cc_said).unwrap_or_default();
+            format!("add the account {}, which connects to {to}{signs_in}{always_cc}", clip(st("email"), 80))
         }
         "file.open" => format!("open the mailbox {} as the mailbox in view; its {}", clip(st("path"), 160), crate::cmd::file::servers_in(params)),
         "ui.confirmServers" => {
@@ -4227,6 +4240,9 @@ fn what_it_does(s: &Session, id: &str, params: &Value) -> String {
                 }
                 if let Some(new) = &new {
                     text.push_str(&sign_in_said(Some(account), new));
+                    if new.always_cc != account.always_cc {
+                        text.push_str(&always_cc_said(new));
+                    }
                 }
                 text.push_str(&rules);
                 text.push_str(&reads);

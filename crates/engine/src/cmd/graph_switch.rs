@@ -359,6 +359,8 @@ pub fn switch(s: &mut Session, account: Id) -> Result<Switched, CmdError> {
     let a = mb.account_mut(account).map_err(|e| fail(e.to_string()))?;
     a.kind = AccountKind::Microsoft;
     (a.incoming, a.outgoing) = (None, None);
+    // (How full the IMAP server said the mailbox is: nothing asks that of Graph yet, #2089.)
+    a.quota = None;
     // (Microsoft keeps its calendars through Graph: no calendar and contacts server of its own.
     // What one gave is kept as the mailbox's own, #2280 review.)
     let dav_collections: Vec<String> = a.dav.take().into_iter().flat_map(|d| d.collections).map(|c| c.href).chain(calendars).collect();

@@ -276,6 +276,8 @@ mod jobs;
 mod keep_offline;
 #[cfg(test)]
 mod key_chain_tests;
+#[cfg(test)]
+mod key_set_tests;
 pub mod keys;
 #[cfg(test)]
 mod label_columns_tests;
@@ -416,6 +418,9 @@ pub mod settings_notice;
 mod shared_calendars;
 #[cfg(test)]
 mod shared_calendars_tests;
+pub mod shared_in;
+#[cfg(test)]
+mod shared_in_tests;
 mod shared_mailboxes;
 mod shared_permission;
 #[cfg(test)]
@@ -1873,7 +1878,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "ui.language",
         "Interface Language",
         "File › Options",
-        r#"{"language": "auto"|"en"|"fr"|"de"|"es"|"it"|"nl"|"ro"|"hu"|"pl"|"sl"|"cs"|"zh_CN"|"ka"|"ja"|"he"|"pt_BR"|"pt_PT"|"tr"|"pseudo"}"#,
+        r#"{"language": "auto"|"en"|"fr"|"de"|"es"|"it"|"nl"|"ro"|"hu"|"pl"|"sl"|"cs"|"zh_CN"|"ka"|"ja"|"he"|"pt_BR"|"pt_PT"|"ko"|"tr"|"fi"|"pseudo"}"#,
     ),
     ("ui.interfaceSize", "Interface Size", "File › Options", r#"{"value": 80-200}"#),
     (
@@ -3535,7 +3540,7 @@ impl MailApp {
                     && self.signing_in.is_none()
             }
             None if id == "ui.cancelSignIn" => self.signing_in.is_some() || self.approving(),
-            None if id == "ui.cancelSync" => self.sync_rx.is_some() || !self.ews_extra.is_empty(),
+            None if id == "ui.cancelSync" => self.sync_rx.is_some() || !self.ews_extra.is_empty() || self.fetching.for_owner(),
             None if id == "ui.cancelOpen" => self.reading_ahead.is_some(),
             None if id == "ui.moreResultsOnServer" => {
                 matches!(self.server_link(), server_search::Link::Ask | server_search::Link::NotConnected { retry: true })
@@ -4807,6 +4812,11 @@ impl MailApp {
                 if !self.stoppable() {
                     return Some(Err(tl!("No Send/Receive is running").to_string()));
                 }
+                // (A message being downloaded for the owner, and no run: only that is stopped.)
+                if !self.stoppable_run() {
+                    self.pause_fetch();
+                    return Some(Ok(json!({"cancelling": true})));
+                }
                 // The run stops at the next safe place; what it brought stays. The rest of a
                 // round that was under way is called off with it.
                 self.services.sync_cancel.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -4814,6 +4824,8 @@ impl MailApp {
                 self.pause_fetch();
                 self.session.driver.round.queue.clear();
                 self.session.driver.round.inbox_queue.clear();
+                // (Nor does what was done meanwhile start one as soon as it has stopped.)
+                self.session.driver.round.run_had.clear();
                 self.forget_retries_not_under_way();
                 // (Nor does a run called off for something else go on after, nor a Send/Receive
                 // that waited for the folder on screen to be read.)
@@ -6275,10 +6287,10 @@ impl MailApp {
 
     /// A run of `account` is over: what still waits to go to its server, and when that was seen.
     /// What a server refused, or what waits on the owner, then doesn't start a run every few
-    /// seconds ([`MailApp::auto_sync`]), whichever way the account is kept in step.
+    /// seconds ([`MailApp::auto_sync`]), whichever way the account is kept in step. What was done
+    /// here while the run was under way goes with one at the next look (#3543).
     pub(crate) fn note_pushed(&mut self, account: Id) {
-        let waiting = self.waiting_to_go(account);
-        self.session.driver.round.note_pushed(account, waiting, now_ms());
+        mailcraft_engine::sync_driver::run_ended(&mut self.session, account, now_ms());
     }
 
     /// What waits to go from `account` is not what its last run left undone: the next look
@@ -7101,6 +7113,11 @@ impl MailApp {
                 self.session.sync_status.clear();
                 self.note_sync_problems(account, std::slice::from_ref(&e), false);
                 self.sign_in_came_to_nothing(account, &e, asked_for);
+                // (What waited for the run that was to follow doesn't ask the provider again at
+                // every look, as after a run that failed: all of it, whatever a run that never
+                // went had noted.)
+                self.session.driver.round.run_had.remove(&account);
+                self.note_pushed(account);
             }
         }
     }
@@ -7429,6 +7446,7 @@ impl MailApp {
                         self.forget_refused_sign_in(whose, false);
                     }
                     self.sync_sign_in_over();
+                    self.note_pushed(whose);
                     self.session.sync_status = tl!("Send/Receive stopped unexpectedly").to_string();
                     return;
                 }
@@ -7649,7 +7667,8 @@ impl MailApp {
     /// Open what the system handed MailCraft (the command line, a later start, the Finder): a
     /// `mailto:` link starts a new message, a message file opens read-only in a window of its own
     /// (filed nowhere until the owner says so: Move to Folder, #515), a calendar or contact file is imported only
-    /// once the owner says so, and a mailbox or a folder of mail as [`open_path`](Self::open_path).
+    /// once the owner says so, what another program shared starts a new message (#3374), and a
+    /// mailbox or a folder of mail as [`open_path`](Self::open_path).
     pub fn open_from_system(&mut self, what: &str) {
         // Nothing is opened while MailCraft's data is being removed.
         if self.data_removal.is_some() {

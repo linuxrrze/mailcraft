@@ -23,7 +23,7 @@ msgid "\"{address}\" isn't an address mail can be sent to"
 msgstr "“{address}”不是可接收邮件的地址"
 
 #. interface, what a command says
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/senders.rs crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/senders.rs
+#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/senders.rs crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
 msgid "\"{address}\" isn't an e-mail address"
 msgstr "“{address}”不是电子邮件地址"
@@ -2051,6 +2051,18 @@ msgstr "另外"
 #, fuzzy
 msgid "Also Hotmail, Live and MSN"
 msgstr "也适用于 Hotmail、Live 和 MSN"
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+#, fuzzy
+msgid "Always Cc"
+msgstr "始终抄送"
+
+#. what a command says
+#: crates/engine/src/cmd/account.rs
+#, fuzzy
+msgid "Always Cc takes at most {n} addresses"
+msgstr "“始终抄送”最多可填 {n} 个地址"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -5264,6 +5276,12 @@ msgstr "无法读取 GNOME 帐户。检查 GNOME 在线帐户的访问权限并�
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
+msgid "Couldn't ask the server how full the mailbox is"
+msgstr "无法询问服务器邮箱的使用情况"
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync.rs
+#, fuzzy
 msgid "Couldn't ask the server which folders are other people's"
 msgstr "无法向服务器查询哪些文件夹属于其他人"
 
@@ -6671,7 +6689,7 @@ msgid "Downloading the organisation's address book…"
 msgstr "正在下载组织的通讯簿…"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/reading.rs
 #, fuzzy
 msgid "Downloading the whole message…"
 msgstr "正在下载完整邮件…"
@@ -14929,6 +14947,12 @@ msgid "Once it has worked, your system's credential store keeps it for next time
 msgstr "成功后，系统凭据存储会保存它以供下次使用；它不会写入邮箱。"
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "Once it is full, the server takes no new mail. Delete mail you no longer need, and empty Deleted Items."
+msgstr "邮箱满后，服务器将不再接收新邮件。请删除不再需要的邮件，并清空“已删除邮件”。"
+
+#. interface
 #: crates/ui-egui/src/dav_password_ask.rs crates/ui-egui/src/dav_settings.rs
 #, fuzzy
 msgid "Once the server has taken it, MailCraft keeps it in your system's credential store, as File › Options lets it."
@@ -16673,6 +16697,12 @@ msgstr "紫色"
 #, fuzzy
 msgid "Purple category"
 msgstr "紫色类别"
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+#, fuzzy
+msgid "Put on the Cc line of each new message, reply and forward from this account. You can take them out before sending."
+msgstr "会添加到此账户的每封新邮件、答复和转发的抄送行。发送前可以将其移除。"
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -20812,6 +20842,12 @@ msgid "Something did not go through, or did not arrive as it was sent. The steps
 msgstr "某些操作未完成，或者收到的内容与发送的不一致。下方步骤说明了具体情况。"
 
 #. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "Something was shared, but the message you are writing couldn't be saved first: {why}"
+msgstr "有内容共享过来，但无法先保存正在撰写的邮件：{why}"
+
+#. interface
 #: crates/ui-egui/src/dav_settings.rs
 #, fuzzy
 msgid "Something you deleted here wasn't deleted on the previous calendar server, and is still there: {titles}."
@@ -21083,10 +21119,16 @@ msgid "Stop this GIF"
 msgstr "停止此 GIF"
 
 #. interface
-#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/sync_panel.rs
+#: crates/ui-egui/src/ews_push_lane.rs
 #, fuzzy
 msgid "Stop this Send/Receive; what has arrived stays"
 msgstr "停止本次发送/接收；已到达的内容将保留"
+
+#. interface
+#: crates/ui-egui/src/ews_push_lane.rs
+#, fuzzy
+msgid "Stop this download"
+msgstr "停止此下载"
 
 #. interface
 #: crates/ui-egui/src/ews_setup.rs
@@ -22097,6 +22139,12 @@ msgid "The attached message has no files"
 msgstr "附加的邮件中没有文件"
 
 #. interface
+#: crates/ui-egui/src/drag_out.rs
+#, fuzzy
+msgid "The attachment couldn't be dragged out: its file couldn't be read or written."
+msgstr "无法将附件拖出窗口：无法读取或写入其文件。"
+
+#. interface
 #: crates/ui-egui/src/attachment_preview.rs
 #, fuzzy
 msgid "The attachment preview could not be opened."
@@ -22121,7 +22169,7 @@ msgid "The browser keeps no mailbox file to encrypt"
 msgstr "浏览器中没有可加密的邮箱文件"
 
 #. interface
-#: crates/ui-egui/src/opened_message.rs
+#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/shared_in.rs
 #, fuzzy
 msgid "The browser opens no files from the system"
 msgstr "浏览器无法打开系统文件"
@@ -22707,6 +22755,12 @@ msgid "The download was called off."
 msgstr "下载已取消。"
 
 #. interface
+#: crates/ui-egui/src/graph_fetch.rs
+#, fuzzy
+msgid "The download was stopped, and what was waiting for it was called off."
+msgstr "下载已停止，等待它的操作已取消。"
+
+#. interface
 #: crates/ui-egui/src/attachment_open.rs
 #, fuzzy
 msgid "The draft isn't open any more"
@@ -23116,6 +23170,18 @@ msgid "The mailbox is encrypted on this computer. Its key is in the system's cre
 msgstr "此计算机上的邮箱已加密。其密钥保存在系统凭据存储中。"
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "The mailbox is full: {used} of {limit}"
+msgstr "邮箱已满：{used} / {limit}"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "The mailbox is nearly full: {used} of {limit}"
+msgstr "邮箱快满了：{used} / {limit}"
+
+#. interface
 #: crates/ui-egui/src/mailbox_encryption.rs
 #, fuzzy
 msgid "The mailbox is no longer encrypted on this computer."
@@ -23336,6 +23402,12 @@ msgstr "您正在撰写的邮件有未保存的更改。"
 #, fuzzy
 msgid "The message you were writing was saved to Drafts; a link opened a new one"
 msgstr "您正在撰写的邮件已保存到“草稿”；链接打开了一封新邮件"
+
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "The message you were writing was saved to Drafts; what was shared is in a new one"
+msgstr "您正在撰写的邮件已保存到“草稿”；共享的内容在一封新邮件中"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -27528,6 +27600,12 @@ msgid "What was remembered may still be in the system's credential store, in ent
 msgstr "记住的内容可能仍在系统的凭证存储中，位于名为 MailCraft 的条目里。"
 
 #. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "What was shared couldn't be opened: {why}"
+msgstr "无法打开共享的内容：{why}"
+
+#. interface
 #: crates/ui-egui/src/graph_fetch.rs
 #, fuzzy
 msgid "What was waiting for the form to be closed was called off: another download took its place."
@@ -28793,6 +28871,12 @@ msgid "a file is being imported into this mailbox: wait for it to finish, then s
 msgstr "正在向此邮箱导入文件：请等待完成，然后再保存到其他位置"
 
 #. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "a file is larger than {mb} MB"
+msgstr "有文件超过 {mb} MB"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a folder can't be put before itself"
@@ -29910,6 +29994,12 @@ msgstr "此图片类型无法在这里显示"
 msgid "it is a kind of picture that can't be shown here (AVIF or HEIC)"
 msgstr "此图片类型无法在这里显示（AVIF 或 HEIC）"
 
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "it is damaged"
+msgstr "内容已损坏"
+
 #. interface
 #: crates/ui-egui/src/reading/images.rs
 #, fuzzy
@@ -29927,6 +30017,12 @@ msgstr "图片过大，无法显示"
 #, fuzzy
 msgid "it is too long for the platform"
 msgstr "对该平台而言太长"
+
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "it isn't something this version of MailCraft can take"
+msgstr "此版本的 MailCraft 无法接收它"
 
 #. name
 #: crates/engine/src/cmd/rules.rs
@@ -30113,6 +30209,12 @@ msgstr "标记数量超出一次列表所能保留的范围"
 #, fuzzy
 msgid "more than {max} folders"
 msgstr "超过 {max} 个文件夹"
+
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "more than {n} files were shared at once"
+msgstr "一次共享了超过 {n} 个文件"
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -31699,6 +31801,12 @@ msgstr "文件为空"
 msgid "the file is larger than a file of Public keys can be (1 MB)"
 msgstr "此文件超过公钥文件的大小上限（1 MB）"
 
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "the files are larger than {mb} MB together"
+msgstr "文件总大小超过 {mb} MB"
+
 #. interface
 #: crates/ui-egui/src/mailbox_encryption.rs
 #, fuzzy
@@ -32954,6 +33062,12 @@ msgid "there is no search"
 msgstr "没有搜索任务"
 
 #. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "there is nothing in it"
+msgstr "其中没有任何内容"
+
+#. what a command says
 #: crates/engine/src/cmd/account.rs
 #, fuzzy
 msgid "there is nothing to take in"
@@ -33927,6 +34041,12 @@ msgid "{folder}: {done} of {total}"
 msgstr "{folder}：{total} 中的 {done}"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "{free} free of {limit} on the server"
+msgstr "服务器上可用 {free}，共 {limit}"
+
+#. interface
 #: crates/ui-egui/src/reading/signature.rs
 #, fuzzy
 msgid "{from} to {until}"
@@ -34323,6 +34443,12 @@ msgstr "{name} 不是 Exchange 服务器账户"
 msgid "{name} isn't an address a shared mailbox can be opened at"
 msgstr "{name} 不是可用于打开共享邮箱的地址"
 
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "{name} isn't attached: {why}"
+msgstr "未附加 {name}：{why}"
+
 #. what a command says
 #: crates/engine/src/cmd/account.rs
 #, fuzzy
@@ -34394,12 +34520,6 @@ msgstr "{name} 与您共享了日历。"
 #, fuzzy
 msgid "{name} shared a calendar with you. It is in your calendar list."
 msgstr "{name} 与您共享了日历。该日历已出现在您的日历列表中。"
-
-#. what a command says
-#: crates/engine/src/cmd/folder.rs
-#, fuzzy
-msgid "{name} stays at the top of its account's folders"
-msgstr "{name} 保持在账户文件夹的顶部"
 
 #. interface
 #: crates/ui-egui/src/reading/invitation.rs
@@ -35336,6 +35456,13 @@ msgid "{n} of 9"
 msgstr "{n}/9"
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+#, fuzzy
+msgid "{n} of its {times} times in the next 12 months conflicts with something on your calendar"
+msgid_plural "{n} of its {times} times in the next 12 months conflict with something on your calendar"
+msgstr[0] "未来 12 个月的 {times} 次中有 {n} 次与您日历上的事项冲突"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "{n} of them is a meeting with people invited: moving it makes the account's server send them the invitation by mail."
@@ -35568,6 +35695,13 @@ msgstr[0] "{n} 人暂时接受"
 msgid "{n} thing in it didn't fit with the rest and was put right."
 msgid_plural "{n} things in it didn't fit with the rest and were put right."
 msgstr[0] "其中 {n} 项与其他内容不一致，已修正。"
+
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "{n} thing you shared can't be attached"
+msgid_plural "{n} things you shared can't be attached"
+msgstr[0] "您共享的 {n} 项无法附加"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/gmail_tabs.rs crates/ui-egui/src/nav.rs
@@ -36119,6 +36253,11 @@ msgstr "−行"
 #~ msgid "Use YYYY-MM-DD"
 #~ msgstr "使用 YYYY-MM-DD"
 
+#, fuzzy
+#~ msgid "{name} stays at the top of its account's folders"
+#~ msgstr "{name} 保持在账户文件夹的顶部"
+
+#, fuzzy
 #~ msgid "An encrypted mailbox was kept here, and its encrypted content is still beside it. But its file is gone, or another one that isn't encrypted is in its place. A cloud drive may not have brought it here yet, or someone may have replaced it."
 #~ msgstr "这里曾保存一个加密邮箱，其加密内容仍在旁边。但它的文件不见了，或者原位置上是另一个未加密的文件。可能是云盘尚未将其同步到此处，也可能是有人替换了它。"
 

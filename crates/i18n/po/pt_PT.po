@@ -23,7 +23,7 @@ msgid "\"{address}\" isn't an address mail can be sent to"
 msgstr "\"{address}\" não é um endereço para o qual se possa enviar e-mail"
 
 #. interface, what a command says
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/senders.rs crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/senders.rs
+#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/senders.rs crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
 msgid "\"{address}\" isn't an e-mail address"
 msgstr "\"{address}\" não é um endereço de e-mail"
@@ -2057,6 +2057,18 @@ msgstr "Também"
 #, fuzzy
 msgid "Also Hotmail, Live and MSN"
 msgstr "Também Hotmail, Live e MSN"
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+#, fuzzy
+msgid "Always Cc"
+msgstr "Sempre em Cc"
+
+#. what a command says
+#: crates/engine/src/cmd/account.rs
+#, fuzzy
+msgid "Always Cc takes at most {n} addresses"
+msgstr "\"Sempre em Cc\" aceita no máximo {n} endereços"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -5273,6 +5285,12 @@ msgstr "Não foi possível ler as contas do GNOME. Verifique o acesso às contas
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
+msgid "Couldn't ask the server how full the mailbox is"
+msgstr "Não foi possível perguntar ao servidor quanto da caixa de correio está ocupado"
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync.rs
+#, fuzzy
 msgid "Couldn't ask the server which folders are other people's"
 msgstr "Não foi possível perguntar ao servidor que pastas são de outras pessoas"
 
@@ -6681,7 +6699,7 @@ msgid "Downloading the organisation's address book…"
 msgstr "A transferir a lista de endereços da organização…"
 
 #. interface
-#: crates/ui-egui/src/reading.rs
+#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/reading.rs
 #, fuzzy
 msgid "Downloading the whole message…"
 msgstr "A transferir a mensagem inteira…"
@@ -14958,6 +14976,12 @@ msgid "Once it has worked, your system's credential store keeps it for next time
 msgstr "Quando funcionar, o armazenamento de credenciais do sistema o guarda para a próxima vez. Nunca é gravado na caixa."
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "Once it is full, the server takes no new mail. Delete mail you no longer need, and empty Deleted Items."
+msgstr "Quando estiver cheia, o servidor não aceita novo correio. Elimine o correio de que já não precisa e esvazie Itens Eliminados."
+
+#. interface
 #: crates/ui-egui/src/dav_password_ask.rs crates/ui-egui/src/dav_settings.rs
 #, fuzzy
 msgid "Once the server has taken it, MailCraft keeps it in your system's credential store, as File › Options lets it."
@@ -16706,6 +16730,12 @@ msgstr "Roxo"
 #, fuzzy
 msgid "Purple category"
 msgstr "Categoria roxa"
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+#, fuzzy
+msgid "Put on the Cc line of each new message, reply and forward from this account. You can take them out before sending."
+msgstr "Adicionados à linha Cc de cada nova mensagem, resposta e reencaminhamento desta conta. Pode retirá-los antes de enviar."
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -20854,6 +20884,12 @@ msgid "Something did not go through, or did not arrive as it was sent. The steps
 msgstr "Algo não foi concluído, ou não chegou como foi enviado. Os passos abaixo dizem o quê."
 
 #. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "Something was shared, but the message you are writing couldn't be saved first: {why}"
+msgstr "Algo foi partilhado, mas a mensagem que está a escrever não pôde ser guardada primeiro: {why}"
+
+#. interface
 #: crates/ui-egui/src/dav_settings.rs
 #, fuzzy
 msgid "Something you deleted here wasn't deleted on the previous calendar server, and is still there: {titles}."
@@ -21126,10 +21162,16 @@ msgid "Stop this GIF"
 msgstr "Parar este GIF"
 
 #. interface
-#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/sync_panel.rs
+#: crates/ui-egui/src/ews_push_lane.rs
 #, fuzzy
 msgid "Stop this Send/Receive; what has arrived stays"
 msgstr "Parar este Enviar/Receber; o que chegou permanece"
+
+#. interface
+#: crates/ui-egui/src/ews_push_lane.rs
+#, fuzzy
+msgid "Stop this download"
+msgstr "Parar esta transferência"
 
 #. interface
 #: crates/ui-egui/src/ews_setup.rs
@@ -22140,6 +22182,12 @@ msgid "The attached message has no files"
 msgstr "A mensagem anexada não tem ficheiros"
 
 #. interface
+#: crates/ui-egui/src/drag_out.rs
+#, fuzzy
+msgid "The attachment couldn't be dragged out: its file couldn't be read or written."
+msgstr "Não foi possível arrastar o anexo para fora: não foi possível ler ou escrever o respetivo ficheiro."
+
+#. interface
 #: crates/ui-egui/src/attachment_preview.rs
 #, fuzzy
 msgid "The attachment preview could not be opened."
@@ -22164,7 +22212,7 @@ msgid "The browser keeps no mailbox file to encrypt"
 msgstr "O navegador não guarda nenhum ficheiro de caixa de correio para encriptar"
 
 #. interface
-#: crates/ui-egui/src/opened_message.rs
+#: crates/ui-egui/src/opened_message.rs crates/ui-egui/src/shared_in.rs
 #, fuzzy
 msgid "The browser opens no files from the system"
 msgstr "O navegador não abre ficheiros do sistema"
@@ -22754,6 +22802,12 @@ msgid "The download was called off."
 msgstr "A transferência foi cancelada."
 
 #. interface
+#: crates/ui-egui/src/graph_fetch.rs
+#, fuzzy
+msgid "The download was stopped, and what was waiting for it was called off."
+msgstr "A transferência foi interrompida e o que esperava por ela foi cancelado."
+
+#. interface
 #: crates/ui-egui/src/attachment_open.rs
 #, fuzzy
 msgid "The draft isn't open any more"
@@ -23164,6 +23218,18 @@ msgid "The mailbox is encrypted on this computer. Its key is in the system's cre
 msgstr "A caixa de correio está encriptada neste computador. A sua chave está no armazenamento de credenciais do sistema."
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "The mailbox is full: {used} of {limit}"
+msgstr "A caixa de correio está cheia: {used} de {limit}"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "The mailbox is nearly full: {used} of {limit}"
+msgstr "A caixa de correio está quase cheia: {used} de {limit}"
+
+#. interface
 #: crates/ui-egui/src/mailbox_encryption.rs
 #, fuzzy
 msgid "The mailbox is no longer encrypted on this computer."
@@ -23384,6 +23450,12 @@ msgstr "A mensagem que está a escrever tem alterações não guardadas."
 #, fuzzy
 msgid "The message you were writing was saved to Drafts; a link opened a new one"
 msgstr "A mensagem que escrevia foi guardada em Rascunhos; um link abriu uma nova"
+
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "The message you were writing was saved to Drafts; what was shared is in a new one"
+msgstr "A mensagem que escrevia foi guardada em Rascunhos; o que foi partilhado está numa nova"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -27602,6 +27674,12 @@ msgid "What was remembered may still be in the system's credential store, in ent
 msgstr "O que foi lembrado ainda pode estar no armazenamento de credenciais do sistema, em itens com o nome MailCraft."
 
 #. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "What was shared couldn't be opened: {why}"
+msgstr "Não foi possível abrir o que foi partilhado: {why}"
+
+#. interface
 #: crates/ui-egui/src/graph_fetch.rs
 #, fuzzy
 msgid "What was waiting for the form to be closed was called off: another download took its place."
@@ -28865,6 +28943,12 @@ msgid "a file is being imported into this mailbox: wait for it to finish, then s
 msgstr "está a ser importado um ficheiro para esta caixa de correio: aguarde que termine e depois guarde noutro local"
 
 #. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "a file is larger than {mb} MB"
+msgstr "um ficheiro é maior do que {mb} MB"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a folder can't be put before itself"
@@ -29987,6 +30071,12 @@ msgstr "é um tipo de imagem que não pode ser mostrado aqui"
 msgid "it is a kind of picture that can't be shown here (AVIF or HEIC)"
 msgstr "é um tipo de imagem que não pode ser mostrado aqui (AVIF ou HEIC)"
 
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "it is damaged"
+msgstr "está danificado"
+
 #. interface
 #: crates/ui-egui/src/reading/images.rs
 #, fuzzy
@@ -30004,6 +30094,12 @@ msgstr "é grande demais para mostrar"
 #, fuzzy
 msgid "it is too long for the platform"
 msgstr "é longo demais para a plataforma"
+
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "it isn't something this version of MailCraft can take"
+msgstr "esta versão do MailCraft não o pode receber"
 
 #. name
 #: crates/engine/src/cmd/rules.rs
@@ -30190,6 +30286,12 @@ msgstr "mais sinalizadores do que uma listagem guarda"
 #, fuzzy
 msgid "more than {max} folders"
 msgstr "mais de {max} pastas"
+
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "more than {n} files were shared at once"
+msgstr "foram partilhados mais de {n} ficheiros de uma vez"
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -31778,6 +31880,12 @@ msgstr "o ficheiro está vazio"
 msgid "the file is larger than a file of Public keys can be (1 MB)"
 msgstr "o ficheiro é maior do que um ficheiro de chaves públicas pode ser (1 MB)"
 
+#. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "the files are larger than {mb} MB together"
+msgstr "os ficheiros juntos são maiores do que {mb} MB"
+
 #. interface
 #: crates/ui-egui/src/mailbox_encryption.rs
 #, fuzzy
@@ -33033,6 +33141,12 @@ msgid "there is no search"
 msgstr "não há pesquisa"
 
 #. what a command says
+#: crates/engine/src/shared.rs
+#, fuzzy
+msgid "there is nothing in it"
+msgstr "não contém nada"
+
+#. what a command says
 #: crates/engine/src/cmd/account.rs
 #, fuzzy
 msgid "there is nothing to take in"
@@ -34009,6 +34123,12 @@ msgid "{folder}: {done} of {total}"
 msgstr "{folder}: {done} de {total}"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "{free} free of {limit} on the server"
+msgstr "{free} livres de {limit} no servidor"
+
+#. interface
 #: crates/ui-egui/src/reading/signature.rs
 #, fuzzy
 msgid "{from} to {until}"
@@ -34406,6 +34526,12 @@ msgstr "{name} não é uma conta de servidor Exchange"
 msgid "{name} isn't an address a shared mailbox can be opened at"
 msgstr "{name} não é um endereço em que uma caixa partilhada possa ser aberta"
 
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "{name} isn't attached: {why}"
+msgstr "{name} não foi anexado: {why}"
+
 #. what a command says
 #: crates/engine/src/cmd/account.rs
 #, fuzzy
@@ -34477,12 +34603,6 @@ msgstr "{name} compartilhou um calendário consigo."
 #, fuzzy
 msgid "{name} shared a calendar with you. It is in your calendar list."
 msgstr "{name} compartilhou um calendário consigo. Ele está na sua lista de calendários."
-
-#. what a command says
-#: crates/engine/src/cmd/folder.rs
-#, fuzzy
-msgid "{name} stays at the top of its account's folders"
-msgstr "{name} fica no topo das pastas da sua conta"
 
 #. interface
 #: crates/ui-egui/src/reading/invitation.rs
@@ -35537,6 +35657,14 @@ msgid "{n} of 9"
 msgstr "{n} de 9"
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+#, fuzzy
+msgid "{n} of its {times} times in the next 12 months conflicts with something on your calendar"
+msgid_plural "{n} of its {times} times in the next 12 months conflict with something on your calendar"
+msgstr[0] "{n} das {times} datas nos próximos 12 meses entra em conflito com algo no seu calendário"
+msgstr[1] "{n} das {times} datas nos próximos 12 meses entram em conflito com algo no seu calendário"
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "{n} of them is a meeting with people invited: moving it makes the account's server send them the invitation by mail."
@@ -35799,6 +35927,14 @@ msgid "{n} thing in it didn't fit with the rest and was put right."
 msgid_plural "{n} things in it didn't fit with the rest and were put right."
 msgstr[0] "{n} coisa nele não batia com o resto e foi corrigida."
 msgstr[1] "{n} coisas nele não batiam com o resto e foram corrigidas."
+
+#. interface
+#: crates/ui-egui/src/shared_in.rs
+#, fuzzy
+msgid "{n} thing you shared can't be attached"
+msgid_plural "{n} things you shared can't be attached"
+msgstr[0] "{n} item partilhado não pode ser anexado"
+msgstr[1] "{n} itens partilhados não podem ser anexados"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/gmail_tabs.rs crates/ui-egui/src/nav.rs
@@ -36363,6 +36499,11 @@ msgstr "−Linhas"
 #~ msgid "Use YYYY-MM-DD"
 #~ msgstr "Use AAAA-MM-DD"
 
+#, fuzzy
+#~ msgid "{name} stays at the top of its account's folders"
+#~ msgstr "{name} fica no topo das pastas da sua conta"
+
+#, fuzzy
 #~ msgid "An encrypted mailbox was kept here, and its encrypted content is still beside it. But its file is gone, or another one that isn't encrypted is in its place. A cloud drive may not have brought it here yet, or someone may have replaced it."
 #~ msgstr "Era guardada aqui uma caixa de correio encriptada, e o respetivo conteúdo encriptado ainda está ao lado. Mas o ficheiro desapareceu, ou está outro, não encriptado, no seu lugar. Talvez uma unidade na nuvem ainda não o tenha trazido, ou alguém o tenha substituído."
 

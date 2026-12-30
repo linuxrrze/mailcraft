@@ -154,7 +154,7 @@ windows-native-keyring-store = "1.1"
 # the system's ANSI code page, for the names in recent-file shortcuts (`recent_attachments.rs`).
 winreg = "0.56"
 # A message dragged out of the window and dropped on the desktop or a folder becomes an `.eml`
-# there (`drag_out.rs`, #2306): Windows' OLE drag source needs `unsafe`, which this program forbids,
+# there, and an attachment its file (`drag_out.rs`, #2306, #626): Windows' OLE drag source needs `unsafe`, which this program forbids,
 # so it stays in this Apache-2.0 OR MIT wrapper (CrabNebula's). Windows only for now.
 drag = "2.1"
 # Desktop alerts as toasts (`alerts.rs`): Windows.UI.Notifications and the XML they are made of.

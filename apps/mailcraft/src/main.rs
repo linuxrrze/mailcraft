@@ -54,6 +54,7 @@ mod diagnostics;
 mod diagnostics_problem_tests;
 #[cfg(any(target_os = "macos", test))]
 mod dock_badge;
+mod download_places;
 #[cfg(target_os = "windows")]
 mod drag_out;
 #[cfg(test)]
@@ -1506,7 +1507,10 @@ fn services(
         })),
         // An Exchange server account (#252): read through Exchange Web Services, and its messages fetched whole.
         ews: Some(Box::new(move |job| ews_runner::run_mail(job, &ews_ctx))),
-        ews_fetch: Some(Box::new(move |job| ews_runner::run_fetch(job, &ews_fetch_ctx))),
+        ews_fetch: Some(Box::new({
+            let places = download_places::Places::new();
+            move |job| ews_runner::run_fetch(job, &ews_fetch_ctx, &places)
+        })),
         // Its calendar alone, for the days the owner went to (#1274).
         ews_calendar: Some(Box::new(move |job| ews_runner::run_calendar(job, &ews_calendar_ctx))),
         ews_setup: Some(Box::new(move |job| ews_setup::run_setup(job, &ews_setup_ctx))),

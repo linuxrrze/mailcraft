@@ -107,6 +107,8 @@ impl Lang {
                 Conventions { twelve_hour: false, week_start: 0, pad_numeric: true, day_first: true }
             }
             Lang::Hebrew => Conventions { twelve_hour: false, week_start: 6, pad_numeric: true, day_first: true },
+            // Finland: day first, a 24-hour clock, weeks from Monday, numbers not padded (3.10.2025).
+            Lang::Finnish => Conventions { twelve_hour: false, week_start: 0, pad_numeric: false, day_first: true },
             Lang::Polish | Lang::Slovenian | Lang::Czech => Conventions { twelve_hour: false, week_start: 0, pad_numeric: true, day_first: true },
             // Brazil: day/month/year, 24-hour clock, weeks from Sunday (CLDR pt-BR).
             Lang::PortugueseBrazil => Conventions { twelve_hour: false, week_start: 6, pad_numeric: true, day_first: true },
@@ -115,6 +117,9 @@ impl Lang {
             Lang::Hungarian | Lang::ChineseSimplified => Conventions { twelve_hour: false, week_start: 0, pad_numeric: true, day_first: false },
             // Japan: a 24-hour clock, the week from Sunday, year-month-day.
             Lang::Japanese => Conventions { twelve_hour: false, week_start: 6, pad_numeric: true, day_first: false },
+            // Korean writes `오후 9:30`, its weeks start on Sunday, and `2026. 10. 3.` is
+            // written without padding.
+            Lang::Korean => Conventions { twelve_hour: true, week_start: 6, pad_numeric: false, day_first: false },
         }
     }
 }
@@ -526,6 +531,8 @@ mod tests {
         assert_eq!(said(Lang::Hungarian), ("2026. október 11., vasárnap".into(), "2025. 10. 03.".into(), "21:05".into()));
         assert_eq!(said(Lang::Georgian), ("კვირა, 11 ოქტომბერი, 2026".into(), "03.10.2025".into(), "21:05".into()));
         assert_eq!(said(Lang::Japanese), ("2026年10月11日 (日曜日)".into(), "2025/10/03".into(), "21:05".into()));
+        assert_eq!(said(Lang::Korean), ("2026년 10월 11일 일요일".into(), "2025. 10. 3.".into(), "21:05".into()));
         assert_eq!(said(Lang::Turkish), ("11 Ekim 2026 Pazar".into(), "03.10.2025".into(), "21:05".into()));
+        assert_eq!(said(Lang::Finnish), ("sunnuntai 11. lokakuuta 2026".into(), "3.10.2025".into(), "21:05".into()));
     }
 }

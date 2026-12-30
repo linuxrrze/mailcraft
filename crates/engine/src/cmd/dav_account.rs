@@ -149,6 +149,9 @@ fn set(s: &mut Session, v: &Value) -> CmdResult {
     server.send_calendars = server.send_calendars.filter(|_| calendars);
     server.send_contacts = server.send_contacts.filter(|_| contacts);
     server.no_answer_without_a_home();
+    if changed {
+        server.own = Default::default();
+    }
     let origins = server.origins().len();
     let unsent = super::dav_contacts::unsent(&s.mailbox, id, &old_collections);
     s.mailbox.account_mut(id)?.dav = Some(server);

@@ -251,6 +251,13 @@ impl Endpoint {
         self.xml(Method::Propfind, principal, Some("0"), body)
     }
 
+    /// `PROPFIND` Depth 0 of a principal for the mail addresses its server knows it by, and whether it
+    /// is a person ([`crate::own::addresses`]).
+    pub fn propfind_own_addresses(&self, principal: &str) -> Result<HttpRequest, RequestError> {
+        let body = document("d:propfind", "<d:prop><c:calendar-user-address-set/><c:calendar-user-type/></d:prop>");
+        self.xml(Method::Propfind, principal, Some("0"), body).map(|r| r.with_response_limit(256 * 1024))
+    }
+
     /// `PROPFIND` Depth 1 of a home for its collections and what they are and allow.
     pub fn propfind_collections(&self, home: &str) -> Result<HttpRequest, RequestError> {
         let body = document(

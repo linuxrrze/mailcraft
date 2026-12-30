@@ -99,6 +99,22 @@ fn read_flag_categories_and_importance_go_as_one_change_and_a_folder_as_a_move()
     assert_eq!(flag_of(&s).unwrap(), FlagUp { status: FlagStatus::Complete, completed: Some(NOW), ..Default::default() });
 }
 
+/// A flag starts on the day it is asked for. Past midnight that is another day, and the flag that
+/// waits is the same change as before (#3543 review).
+#[test]
+fn a_flag_that_waits_past_midnight_is_no_new_change() {
+    use crate::cmd::account::waiting_changes;
+    let (mut s, account, m, _) = setup();
+    s.run("mail.flag", &json!({"ids": [m]})).unwrap();
+    let (asked, before) = (changes(&s, account), waiting_changes(&s, account));
+    assert_eq!(before.len(), 1);
+    s.clock.now = Some(NOW + 86_400);
+    assert_ne!(changes(&s, account), asked);
+    assert_eq!(waiting_changes(&s, account), before);
+    s.run("mail.flag", &json!({"ids": [m], "due": "2027-02-01"})).unwrap();
+    assert!(!waiting_changes(&s, account).is_subset(&before), "another date is a change");
+}
+
 #[test]
 fn copies_and_deletes_for_good_wait_in_the_queue() {
     let (mut s, account, m, _) = setup();

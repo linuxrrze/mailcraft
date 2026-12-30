@@ -174,6 +174,24 @@ fn files_and_links_handed_over_while_opening_wait_then_open() {
     assert_eq!(compose.subject, "Lunch");
 }
 
+/// What another program shared (#3374) can be what starts MailCraft, or come while it starts.
+#[test]
+fn what_was_shared_while_opening_waits_then_starts_a_message() {
+    let tmp = Temp::new("shared");
+    let share = tmp.0.join("one.mailcraftshare");
+    std::fs::write(&share, b"MailCraft share 1\n{\"subject\":\"Plans\",\"files\":[{\"name\":\"a.txt\",\"size\":2}]}\nhi").unwrap();
+    let (app, tx, _progress, _built, _control) = waiting();
+    let mut h = harness(app);
+    h.state_mut().open_from_system(&share.to_string_lossy());
+    h.run_steps(2);
+    assert!(h.state().session.compose.is_none(), "nothing starts before the mailbox is there");
+    tx.send(Arrival::opened(mailbox(3), None)).unwrap();
+    h.run_steps(3);
+    let app = h.state();
+    let compose = app.session.compose.as_ref().expect("the message started once the mailbox was there");
+    assert_eq!((compose.subject.as_str(), compose.attachments.len()), ("Plans", 1));
+}
+
 #[test]
 fn the_window_built_takes_over_the_control_channel() {
     let (app, tx, _progress, _built, control) = waiting();

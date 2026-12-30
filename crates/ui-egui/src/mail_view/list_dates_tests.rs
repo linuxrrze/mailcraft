@@ -211,6 +211,8 @@ const LONG: &str = "dddd, d. MMMM yyyy 'um' HH:mm";
 
 fn custom(width: f32, edit: impl FnOnce(&mut MailApp)) -> Window {
     window(|app| {
+        // The window takes its language from here at every frame.
+        app.ui.language = "de".into();
         app.ui.list_width = width;
         app.execute("file.options", json!({"listDates": "custom", "listDateFormat": LONG})).unwrap();
         edit(app);
@@ -229,7 +231,10 @@ fn whole(harness: &mut Window) -> (Id, String) {
     let app = harness.state_mut();
     let id = app.session.rows()[0].id;
     let m = app.session.mailbox.message(id).unwrap();
-    (id, crate::dates::list_date(&app.session, m.account, mailcraft_engine::list::when(m)))
+    let said = crate::dates::list_date(&app.session, m.account, mailcraft_engine::list::when(m));
+    // (The window draws in German too: a language set on the thread alone is gone at its first frame.)
+    assert!(said.starts_with("Sonntag"), "{said}");
+    (id, said)
 }
 
 /// #2868: a long date is cut in a narrow row, which keeps the sender's name and its height, and is
