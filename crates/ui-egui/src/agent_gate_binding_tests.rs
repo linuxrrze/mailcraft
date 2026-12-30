@@ -160,6 +160,7 @@ const ROWS: &[(&str, &str, Setup)] = &[
     ("folder.empty", r#"{"id": $deleted}"#, Setup::None),
     ("mail.removeImportedDuplicates", "{}", Setup::None),
     ("people.delete", "{}", Setup::None),
+    ("file.exportContacts", r#"{"pictures": true}"#, Setup::None),
     ("people.merge", r#"{"keep": $contact, "others": [$contact2]}"#, Setup::None),
     ("people.moveToFolder", r#"{"ids": [$contact], "folder": 0}"#, Setup::None),
     ("tasks.delete", "{}", Setup::None),
@@ -1024,4 +1025,51 @@ fn exchange_folder_deletion_warns_when_a_server_draft_has_unsent_edits() {
             .iter()
             .any(|change| matches!(change, mailcraft_model::Queued::DeleteFolder { account: a, id, .. } if *a == account && id == "projects"))
     );
+}
+
+/// Contacts exported with their pictures (#2996): the owner is asked, sees whose pictures go, and
+/// the yes gives those and no other; without `pictures` the agent has the cards alone, unasked.
+#[test]
+fn an_agent_gets_contacts_pictures_only_by_the_owners_yes_to_those_shown() {
+    let picture = |last: u8| {
+        let mut bytes = b"\x89PNG\r\n\x1a\n".to_vec();
+        bytes.push(last);
+        mailcraft_model::ContactPicture::new(bytes)
+    };
+    let card = |r: &Value| String::from_utf8(mailcraft_engine::cmd::base64_decode(r["result"]["data"].as_str().unwrap()).unwrap()).unwrap();
+    let mut a = app();
+    let i = ids(&a);
+    a.session.mailbox.contact_mut(i.contact).unwrap().picture = picture(1);
+    let name = a.session.mailbox.contact(i.contact).unwrap().name();
+    let asks = json!({"ids": [i.contact, i.contact2], "pictures": true});
+
+    let (now, _) = agent(&mut a, "file.exportContacts", json!({"ids": [i.contact]}));
+    let bare = now.expect("the cards alone aren't asked about");
+    assert!(a.asking.is_empty() && !card(&bare).contains("PHOTO"), "{bare}");
+
+    // No.
+    let (now, rx) = agent(&mut a, "file.exportContacts", asks.clone());
+    assert!(now.is_none(), "asked first: {now:?}");
+    let what = a.asking.front().unwrap().what.clone();
+    assert!(what.contains("2 contacts") && what.contains("the pictures of 1 contact") && what.contains(&name), "{what}");
+    answer(&mut a, false);
+    let r = rx.try_recv().unwrap();
+    assert!(r["ok"] == false && r.get("result").is_none_or(Value::is_null), "{r}");
+
+    // Yes, but another picture is there by then, or another contact has one.
+    for other in [i.contact, i.contact2] {
+        let (_, rx) = agent(&mut a, "file.exportContacts", asks.clone());
+        let was = a.session.mailbox.contact(other).unwrap().picture.clone();
+        a.session.mailbox.contact_mut(other).unwrap().picture = picture(2);
+        answer(&mut a, true);
+        let r = rx.try_recv().unwrap();
+        assert!(r["ok"] == false && r["error"].as_str().unwrap().contains("changed since the owner was asked"), "{r}");
+        a.session.mailbox.contact_mut(other).unwrap().picture = was;
+    }
+
+    // Yes.
+    let (_, rx) = agent(&mut a, "file.exportContacts", asks);
+    answer(&mut a, true);
+    let r = rx.try_recv().unwrap();
+    assert_eq!(card(&r).matches("PHOTO").count(), 1, "{r}");
 }

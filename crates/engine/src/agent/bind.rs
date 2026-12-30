@@ -109,7 +109,7 @@ pub fn object(id: &str) -> Option<Object> {
         // (The clean-up of #1401 reaches every folder when it names none: its question counts
         // what goes, and is described again on the yes.)
         "file.import" | "calendar.deleteAnsweredRequests" | "mail.removeImportedDuplicates" => Folder,
-        "people.delete" | "people.merge" | "people.moveToFolder" | "people.categorize" => Contact,
+        "file.exportContacts" | "people.delete" | "people.merge" | "people.moveToFolder" | "people.categorize" => Contact,
         "tasks.delete" | "tasks.edit" | "tasks.recurrence" | "tasks.complete" | "tasks.categorize" | "tasks.new" | "tasks.fromMessage" => Task,
         // A calendar command that writes to people is asked about whatever it is (`classify`).
         "calendar.forward" | "calendar.propose" | "calendar.delete" | "people.meeting" | "ui.joinMeeting" => Event,
@@ -236,7 +236,8 @@ pub struct Shown {
     keys: RandomState,
     /// A folder emptied or deleted, and the messages and folders that go with it.
     held: Option<Held>,
-    /// Everybody a calendar command writes to, in full (the question names the first few).
+    /// Everybody a calendar command writes to, or whose picture an export of contacts gives out,
+    /// in full (the question names the first few).
     people: Vec<String>,
     /// Where the account a calendar and contacts server command acts on had its server when the
     /// question was asked (homes, user name, pin), as a digest keyed for this question alone: the
@@ -519,13 +520,25 @@ fn as_ruled(r: &Rule) -> Rule {
 /// Everybody a calendar command would write to, in full: the question names only the first few.
 /// Read through the one recipient reader ([`super::reaches`]) so the yes is held to the people
 /// the command would actually reach — a cancellation's invitees or a decline's organizers.
+/// For an export of contacts with their pictures (#2996), the contacts whose picture goes, each
+/// with a digest of it: another contact's, or another picture, isn't what the yes was for.
 fn people(s: &Session, id: &str, object: Object, params: &Value) -> Vec<String> {
+    if id == "file.exportContacts" {
+        let contacts = crate::cmd::file::contacts_to_export(s, params).unwrap_or_default();
+        let pictures = contacts.iter().filter_map(|c| c.picture.as_ref().map(|p| (c.id, p)));
+        return pictures.map(|(id, p)| format!("{id} {}", hex_of(&p.data))).collect();
+    }
     if object != Object::Event {
         return Vec::new();
     }
     let mut who = super::reaches(s, id, params).people();
     who.extend(super::addresses(params.get("to")));
     super::unique(who)
+}
+
+/// The SHA-256 of `bytes`, as text.
+fn hex_of(bytes: &[u8]) -> String {
+    ring::digest::digest(&ring::digest::SHA256, bytes).as_ref().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The older one-appointment calendar commands whose question names the event by `id` (or, when

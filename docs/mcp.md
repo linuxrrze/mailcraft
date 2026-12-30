@@ -52,7 +52,10 @@ good, without that being allowed, is undone and refused, whichever way it got th
 `mail.saveAttachment`, `mail.savePicture`, `compose.attach`, `signature.picture.add`; `ui.screenshot`'s `path`) is
 refused, and so is the folder `mail.saveAllAttachments` would save into, `--files` or not: without
 it, every file comes back as `data` in `files`. Content goes in as base64 `data` (with `name`), and comes out as `data` when no path is
-given. With `--files DIR`, an agent may name files inside DIR: the server reads and writes them
+given. Contacts exported (`file.exportContacts`) come without their own pictures. An agent that
+wants them asks with `"pictures": true`: the owner is asked in the window every time, in a question
+that says whose pictures go; no `--allow` skips it, and headless it is refused (#2996). With
+`--files DIR`, an agent may name files inside DIR: the server reads and writes them
 itself and hands the command `data`. A path is taken relative to DIR (an absolute one must lie in
 it); `..` is refused; a link that leads out of DIR is not followed; files are written as new files
 only (never over an existing file, never through a link), never hidden, with the extension the

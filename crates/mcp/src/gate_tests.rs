@@ -631,3 +631,20 @@ fn an_undo_that_puts_back_the_accounts_and_a_rule_onto_another_server_names_send
         "an undo that puts back the accounts and a rule filing onto another server ran with `--allow accounts` alone (rule back: {back}, messages on their way onto the server: {put_up}): {e:?}"
     );
 }
+
+/// Contacts' pictures are asked about in the window every time (#2996): headless there is nobody to
+/// ask, and no `--allow` lets them through. The cards without them come as ever.
+#[test]
+fn contacts_pictures_never_come_headless() {
+    let pol = Policy::default();
+    let mut s = Session::new(mailcraft_engine::model::Mailbox::default());
+    let mut c = mailcraft_engine::model::Contact { first: "Ines".into(), ..Default::default() };
+    c.picture = mailcraft_engine::model::ContactPicture::new(b"\x89PNG\r\n\x1a\n1".to_vec());
+    assert!(c.picture.is_some());
+    s.mailbox.add_contact(c);
+    let mut h = Headless::new(s, Class::ALL.to_vec());
+    let e = err(&mut h, &pol, "execute", json!({"command": "file.exportContacts", "params": {"pictures": true}}));
+    assert!(e.as_deref().is_some_and(|e| e.contains("in the window every time")), "{e:?}");
+    let e = err(&mut h, &pol, "execute", json!({"command": "file.exportContacts", "params": {}}));
+    assert_eq!(e, None);
+}

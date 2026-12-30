@@ -15,3 +15,10 @@ fn a_rule_made_or_switched_on_isnt_answered_with_delete() {
         assert_eq!(verbs(Class::Delete, id), (tl!("Delete"), tl!("Don't Delete")), "{id}");
     }
 }
+
+/// An export of contacts with their pictures sends nothing to anybody (#2996).
+#[test]
+fn contacts_exported_with_their_pictures_arent_answered_with_send() {
+    assert_eq!(verbs(Class::Send, "file.exportContacts"), (tl!("Allow"), tl!("Don't Allow")));
+    assert_eq!(verbs(Class::Send, "compose.send"), (tl!("Send"), tl!("Don't Send")));
+}

@@ -1066,6 +1066,9 @@ pub fn classify(s: &Session, id: &str, params: &Value) -> Access {
         // window, every time, whatever `--allow` says (turning Sign on is the agent's to do).
         "compose.sign" if sign_turns_off(s, params) => Access::Asked(Class::Send),
         "mail.unsubscribe" if sends => Access::Owner(Class::Send),
+        // The contacts' own pictures leave with the cards only on the owner's yes, every time,
+        // whatever `--allow` says (#2996); the cards without them are the agent's to have.
+        "file.exportContacts" if p::bool(params, "pictures") == Some(true) => Access::Asked(Class::Send),
         // A command that closes the message being written, or puts another in its place, saves
         // what isn't saved of it first (#442). Letting that go instead (`discard`) is throwing it
         // away. When the owner wrote in it, the window asks them every time either way, saved or
@@ -2394,6 +2397,12 @@ fn verdict(s: &Session, id: &str, params: &Value, allow: &[Class], yes: Option<C
             return Verdict::Refuse(format!("`{id}` writes at most {MAX_UNSUBSCRIBE_MAIL} requests by mail at once (`mail`)"));
         }
     }
+    // The question about the contacts' pictures names the contacts: named wrongly, it isn't asked.
+    if id == "file.exportContacts"
+        && let Err(e) = p::ids_strict(params)
+    {
+        return Verdict::Refuse(format!("`{id}`: {e}"));
+    }
     // Add to Tasks may take the selection, but a message named wrongly is refused all the same.
     if id == "tasks.fromMessage"
         && let Err(e) = p::message_strict(params)
@@ -3518,6 +3527,20 @@ fn what_it_does(s: &Session, id: &str, params: &Value) -> String {
                 format!("{} ({})", plural(who.len(), "{n} person", "{n} people"), some(&who, 8))
             };
             format!("{} the appointment or meeting in its window, which can make the account's server write to {to}", clip(st("do"), 20))
+        }
+        "file.exportContacts" => {
+            let contacts = crate::cmd::file::contacts_to_export(s, params).unwrap_or_default();
+            let named = |c: &&mailcraft_model::Contact| quoted_name(&c.shown_name(80));
+            let pictured: Vec<String> = contacts.iter().filter(|c| c.picture.is_some()).map(named).collect();
+            format!(
+                "export {} as vCards and get the pictures of {} with them",
+                plural(contacts.len(), "{n} contact", "{n} contacts"),
+                if pictured.is_empty() {
+                    "nobody (none of them has one)".to_string()
+                } else {
+                    format!("{} ({})", plural(pictured.len(), "{n} contact", "{n} contacts"), some(&pictured, 8))
+                }
+            )
         }
         "people.delete" => {
             let c = p::id_strict(params, "id").ok().and_then(|c| c.or(s.sel.contact)).and_then(|c| s.mailbox.contact(c));

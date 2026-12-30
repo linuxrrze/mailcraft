@@ -39,7 +39,7 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         CommandSpec::new("file.exportFolder", "Export Folder", "File › Open & Export", export_folder).pure().params(r#"{"id"?: number, "path"?: string} — a folder's messages as .mbox"#),
         CommandSpec::new("file.exportCalendar", "Save Calendar", "File › Save Calendar", export_calendar).pure().params(r#"{"calendar"?: number, "id"?: number (one event), "path"?: string} — .ics"#),
-        CommandSpec::new("file.exportContacts", "Export Contacts", "File › Open & Export", export_contacts).pure().params(r#"{"ids"?: [number], "path"?: string} — .vcf. An agent's has no pictures of the contacts"#),
+        CommandSpec::new("file.exportContacts", "Export Contacts", "File › Open & Export", export_contacts).pure().params(r#"{"ids"?: [number], "path"?: string, "pictures"?: bool (the contacts' own pictures too; default true)} — .vcf. An agent's has no pictures unless it asks with "pictures": true, which the owner is asked about in the window every time"#),
         CommandSpec::new("file.info", "Info", "File › Info", info).pure(),
         CommandSpec::new("file.encryption", "Mailbox Encryption", "File › Info", encryption).pure().params(
             r#"{} — whether the mailbox file is encrypted (`encrypted`), how many files in the clear MailCraft kept beside it, older copies of it and reports of imports (`plainCopies`), and whether something of before its encryption changed is still there (`unfinished`), and doesn't fit the mailbox file (`leftAlone`), the paths of what isn't encrypted beside an encrypted one (`inTheClear`), and of what a change of its encryption left (`left`), which stays until the owner removes it or moves it aside, and the folders that were moved aside (`aside`), which may hold mail that is missing. Doing that, turning it on or off, and seeing the recovery key, are the owner's own clicks in the window (File › Info)"#,
@@ -675,13 +675,22 @@ fn export_calendar(s: &mut Session, v: &Value) -> CmdResult {
     Ok(with(with(r, "events", json!(events.len())), "tasks", json!(tasks.len())))
 }
 
-fn export_contacts(s: &mut Session, v: &Value) -> CmdResult {
+/// The contacts Export Contacts writes with these params. (An agent's question reads them too, so
+/// that it names what would go.)
+pub(crate) fn contacts_to_export<'a>(s: &'a Session, v: &Value) -> Result<Vec<&'a mailcraft_model::Contact>, crate::CmdError> {
     let ids: Vec<Id> = match p::ids_strict(v)? {
         Some(ids) => ids,
         // Every contact, whichever the People list shows.
         None => crate::cmd::people::sorted_of(s, "", mailcraft_model::AccountChoice::All),
     };
-    let contacts: Vec<&mailcraft_model::Contact> = ids.iter().filter_map(|id| s.mailbox.contact(*id)).collect();
+    Ok(ids.iter().filter_map(|id| s.mailbox.contact(*id)).collect())
+}
+
+fn export_contacts(s: &mut Session, v: &Value) -> CmdResult {
+    let contacts = contacts_to_export(s, v)?;
+    // The owner's have the contacts' pictures unless told not to; an agent's only when it asks for
+    // them, which the gate asks the owner about first (#2996).
+    let pictures = p::opt_bool(v, "pictures")?.unwrap_or(s.agent.is_none());
     if contacts.is_empty() {
         return Err(fail("there are no contacts to export"));
     }
@@ -689,7 +698,7 @@ fn export_contacts(s: &mut Session, v: &Value) -> CmdResult {
         [one] => export_name(&one.name(), "vcf"),
         _ => "contacts.vcf".to_string(),
     };
-    let r = deliver(v, &name, crate::cmd::people::cards(s, &contacts).into_bytes())?;
+    let r = deliver(v, &name, crate::cmd::people::cards(&contacts, pictures).into_bytes())?;
     Ok(with(r, "contacts", json!(contacts.len())))
 }
 

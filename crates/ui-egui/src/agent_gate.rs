@@ -519,6 +519,8 @@ pub fn expire(app: &mut MailApp, now: f64) {
 /// (#566). One made from a message does: it runs at once on the mail from that sender.
 pub(crate) fn verbs(class: Class, id: &str) -> (&'static str, &'static str) {
     match class {
+        // Contacts exported with their pictures (#2996): nothing is sent to anybody.
+        Class::Send if id == "file.exportContacts" => (tl!("Allow"), tl!("Don't Allow")),
         Class::Send => (tl!("Send"), tl!("Don't Send")),
         Class::Delete if matches!(id, "rules.add" | "rules.edit" | "rules.keepOnServer" | "rules.enable" | "rules.move") => {
             (tl!("Allow"), tl!("Don't Allow"))

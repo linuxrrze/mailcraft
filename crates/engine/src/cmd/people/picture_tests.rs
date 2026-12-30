@@ -135,3 +135,33 @@ fn an_agents_cards_are_without_the_picture() {
     }
     assert!(s.mailbox.contact(id).unwrap().picture.is_some(), "the contact keeps it");
 }
+
+/// An agent asks for the pictures with `"pictures": true`: the owner is asked every time, whatever
+/// was allowed in advance, and only a plain `true` or `false` is taken.
+#[test]
+fn an_agent_asking_for_the_pictures_is_the_owners_to_answer() {
+    use crate::agent::{Access, Class, Verdict, answered, check, classify};
+    let mut s = session();
+    let id = s.mailbox.add_contact(pictured("Ines"));
+    let asks = json!({"ids": [id], "pictures": true});
+    assert_eq!(classify(&s, "file.exportContacts", &asks), Access::Asked(Class::Send));
+    match check(&s, "file.exportContacts", &asks, &Class::ALL) {
+        Verdict::Ask(Class::Send, what) => assert!(what.contains("get the pictures of 1 contact") && what.contains("Ines"), "{what}"),
+        other => panic!("not asked about: {other:?}"),
+    }
+    assert_eq!(answered(&s, "file.exportContacts", &asks, &[], Class::Send), Verdict::Run);
+    // Contacts named wrongly are refused, not asked about.
+    assert!(matches!(check(&s, "file.exportContacts", &json!({"ids": "all", "pictures": true}), &[]), Verdict::Refuse(_)));
+    for params in [json!({}), json!({"ids": [id]}), json!({"pictures": false})] {
+        assert_eq!(check(&s, "file.exportContacts", &params, &[]), Verdict::Run, "{params}");
+    }
+    for odd in [json!("true"), json!(1), json!([true])] {
+        s.agent = Some(Class::ALL.to_vec());
+        assert!(s.run("file.exportContacts", &json!({"pictures": odd})).is_err(), "{odd}");
+        s.agent = None;
+    }
+    // The owner may leave them out.
+    let card = |v: Value| String::from_utf8(crate::cmd::base64_decode(v["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert!(card(run(&mut s, "file.exportContacts", json!({}))).contains("PHOTO"));
+    assert!(!card(run(&mut s, "file.exportContacts", json!({"pictures": false}))).contains("PHOTO"));
+}

@@ -661,10 +661,11 @@ fn card_name(c: &Contact) -> String {
     if name.is_empty() { "contact.vcf".to_string() } else { format!("{name}.vcf") }
 }
 
-/// `contacts` as vCards. Without their pictures while an agent asks: it is told that there is one,
-/// never given it (#2996).
-pub(crate) fn cards(s: &Session, contacts: &[&Contact]) -> String {
-    if s.agent.is_none() {
+/// `contacts` as vCards, with their pictures or without. An agent is told that there is one and gets
+/// it only by the owner's yes to a question that says so (`file.exportContacts` with `"pictures":
+/// true`, [`crate::agent::classify`]); every other card written for one has none (#2996).
+pub(crate) fn cards(contacts: &[&Contact], pictures: bool) -> String {
+    if pictures {
         return mailcraft_vcard::write(contacts);
     }
     let bare: Vec<Contact> = contacts.iter().map(|c| Contact { picture: None, ..(*c).clone() }).collect();
@@ -676,7 +677,7 @@ fn forward(s: &mut Session, v: &Value) -> CmdResult {
     p::only(v, &["id", "discard"])?;
     let id = named(s, v)?;
     let c = s.mailbox.contact(id).cloned().ok_or_else(|| fail("the contact is gone"))?;
-    let card = cards(s, &[&c]);
+    let card = cards(&[&c], s.agent.is_none());
     let subject = mailcraft_names::shown(&c.name(), 200);
     let compose = s.run("mail.new", &json!({"subject": subject}))?["compose"].clone();
     s.run(
