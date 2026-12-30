@@ -538,7 +538,7 @@ fn people(s: &Session, id: &str, object: Object, params: &Value) -> Vec<String> 
 
 /// The SHA-256 of `bytes`, as text.
 fn hex_of(bytes: &[u8]) -> String {
-    ring::digest::digest(&ring::digest::SHA256, bytes).as_ref().iter().map(|b| format!("{b:02x}")).collect()
+    <sha2::Sha256 as sha2::Digest>::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The older one-appointment calendar commands whose question names the event by `id` (or, when
